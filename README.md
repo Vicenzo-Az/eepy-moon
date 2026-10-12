@@ -1,23 +1,46 @@
-# Eepy Moon — Etapa 5 (passos 1–2)
+# Eepy Moon
 
-Tokens do design system + camada de domínio (entidades, SRI, analytics) com testes.
+Tokens do design system, domínio (SRI, analytics, entidades), repositórios
+abstratos e persistência local (Drift). Etapa 5, passos 1–3.
 
 ## Rodar
 ```
-flutter create eepy_moon   # projeto limpo (android/ios)
-# copie para dentro dele: lib/ test/ pubspec.yaml analysis_options.yaml
+flutter create eepy_moon          # projeto limpo (android/ios)
+# copie para dentro dele: lib/ test/ tools/ pubspec.yaml analysis_options.yaml
 rm test/widget_test.dart
 flutter pub get
+dart run build_runner build --delete-conflicting-outputs   # gera lib/data/local/database.g.dart
 flutter test
 ```
-Dentro do pacote, ajuste `name:` se o projeto limpo tiver outro nome (os imports usam `eepy_moon`).
+Sem o `build_runner`, só `test/data/drift_repository_test.dart` não compila; o resto roda.
+Os testes do Drift usam SQLite nativo na máquina (macOS: já tem; Linux: `libsqlite3-dev`;
+Windows: `sqlite3.dll` no PATH).
+
+## Arquitetura (resumo)
+- `domain/`: entidades, regras, `SriCalculator`, `SleepAnalytics` e as portas
+  `SleepRepository` / `SettingsRepository`. Dart puro.
+- `data/local/`: schema Drift. `data/repositories/`: implementações Drift.
+  `data/memory/`: fakes em memória (testes de widget e pré-visualização).
+- Um sync em nuvem futuro é outra implementação (ou decorador) das mesmas portas.
+
+## Decisões deste passo
+- **Um registro de noite por dia de acordar** (MVP). Garantido em dois níveis:
+  o repositório lança `DuplicateNightException` (a UI abre o registro existente)
+  e o banco tem índice único parcial (`log_date` onde `is_deleted = 0`).
+- **Hora flutuante:** horários são a hora de parede, gravada como UTC com os
+  mesmos componentes (`domain/wall_clock.dart`). Viajar de fuso não reescreve o
+  histórico. A UI deve criar DateTimes com `toWallClock`/`wallClockNow`.
+  `updated_at` é a exceção: instante real, para o sync.
+- Exclusão lógica; consultas nunca devolvem apagados. Sem chaves estrangeiras
+  (o sync pode trazer linhas fora de ordem); órfãos são ignorados na leitura.
+- Mesma suíte de contrato (`test/data/*_contract.dart`) roda contra o fake e o Drift.
 
 ## Validação do SRI
-`python3 tools/sri_reference.py` — implementação independente (conjuntos de
-minutos absolutos) com os mesmos cenários dos testes Dart. Todos os cenários passam.
+`python3 tools/sri_reference.py` — implementação independente com os mesmos cenários dos testes.
 
 ## Limitações conhecidas
 - SRI original: -100..100; a UI mostra 0..100 (`displayScore`).
 - Quem dorme atravessando o meio-dia pode ter a primeira janela subestimada.
-- Sem tratamento de horário de verão (janelas de 24h em hora de parede).
-- google_fonts baixa a fonte em runtime; embutir Plus Jakarta Sans nos assets para uso offline.
+- Horário de verão não é tratado (o Brasil não tem desde 2019).
+- Apagar uma etiqueta não reemite `watchNights` (observe `watchTags`).
+- google_fonts baixa a fonte em runtime; embutir Plus Jakarta Sans para uso offline.

@@ -1,9 +1,10 @@
 /// Utilitários de calendário do domínio.
 ///
-/// O domínio trabalha com "hora de parede": no app, DateTime local do
-/// aparelho; nos testes, UTC (para não depender do fuso da máquina). Estas
-/// funções preservam o tipo (local ou UTC) do DateTime recebido. Misturar os
-/// dois tipos dentro de uma mesma consulta não é suportado.
+/// O domínio trabalha com "hora flutuante": os componentes (ano, mês, dia,
+/// hora, minuto) são a hora de parede que a pessoa viu no relógio, guardados
+/// num DateTime marcado como UTC. Assim nada depende do fuso do aparelho
+/// (ver wall_clock.dart). Estas funções preservam o tipo (local ou UTC) do
+/// DateTime recebido; misturar os dois numa mesma consulta não é suportado.
 
 /// Meia-noite do dia de [d].
 DateTime dateOnly(DateTime d) =>

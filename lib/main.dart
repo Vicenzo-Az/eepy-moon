@@ -15,7 +15,7 @@ class EepyMoonApp extends StatelessWidget {
     return MaterialApp(
       title: 'Eepy Moon',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(AppPalette.midnight),
+      theme: buildTheme(AppPalette.defaultPreset),
       home: const _TokensPreview(),
     );
   }

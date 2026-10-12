@@ -55,6 +55,17 @@ class AppPalette extends ThemeExtension<AppPalette> {
         surface,
       );
 
+  /// Preset da marca Eepy Moon (padrão): fundo e acentos medidos no logo.
+  static const eepy = AppPalette(
+    id: 'eepy',
+    name: 'Eepy',
+    bg: Color(0xFF050819),
+    surface: Color(0xFF0E1230),
+    accent: Color(0xFF6C60E8),
+    accent2: Color(0xFFA19CFB),
+    onAccent: Color(0xFFFFFFFF),
+  );
+
   static const midnight = AppPalette(
     id: 'midnight',
     name: 'Meia-noite',
@@ -85,11 +96,14 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onAccent: Color(0xFFFFFFFF),
   );
 
-  static const List<AppPalette> all = [midnight, amethyst, eclipse];
+  static const List<AppPalette> all = [eepy, midnight, amethyst, eclipse];
 
-  /// Preset pelo [id] gravado; id desconhecido cai no Meia-noite.
+  /// Preset de quem ainda não escolheu nenhum.
+  static const AppPalette defaultPreset = eepy;
+
+  /// Preset pelo [id] gravado; id desconhecido cai no preset padrão ([defaultPreset]).
   static AppPalette byId(String id) =>
-      all.firstWhere((p) => p.id == id, orElse: () => midnight);
+      all.firstWhere((p) => p.id == id, orElse: () => defaultPreset);
 
   @override
   AppPalette copyWith({
