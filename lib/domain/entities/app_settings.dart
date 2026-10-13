@@ -4,7 +4,7 @@ import '../errors.dart';
 class AppSettings {
   AppSettings({
     this.sleepGoalMinutes = defaultGoalMinutes,
-    this.themePreset = 'eepy',
+    this.themePreset = 'midnight',
     this.sriWindowDays = 14,
     this.bedtimeReminderEnabled = false,
     this.bedtimeReminderMinutes = 22 * 60,

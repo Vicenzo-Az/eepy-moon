@@ -20,7 +20,7 @@ void settingsRepositoryContract(String name, SettingsFactory make) {
     test('sem nada salvo, devolve os padrões', () async {
       final s = await repo.load();
       expect(s.sleepGoalMinutes, 420);
-      expect(s.themePreset, 'eepy');
+      expect(s.themePreset, 'midnight');
       expect(s.sriWindowDays, 14);
       expect(s.bedtimeReminderEnabled, isFalse);
       expect(s.logReminderEnabled, isFalse);

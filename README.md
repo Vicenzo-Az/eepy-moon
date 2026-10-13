@@ -1,7 +1,7 @@
 # Eepy Moon
 
 Tokens do design system, domínio (SRI, analytics, entidades), repositórios
-abstratos e persistência local (Drift). Etapa 5, passos 1–3.
+abstratos, persistência local (Drift) e a tela de Registro. Etapa 5, passos 1–4a.
 
 ## Rodar
 ```
@@ -16,6 +16,12 @@ Sem o `build_runner`, só `test/data/drift_repository_test.dart` não compila; o
 Os testes do Drift usam SQLite nativo na máquina (macOS: já tem; Linux: `libsqlite3-dev`;
 Windows: `sqlite3.dll` no PATH).
 
+## Estrutura
+- `lib/app/`: raiz do app e providers (Riverpod). Repositórios, relógio e gerador de ids são injetados.
+- `lib/presentation/`: `format.dart`, `widgets/` (MoonRating, TagChip, campos, abas) e `registro/`.
+- Testes de widget usam `test/support/test_app.dart` (relógio fixo, repositórios em memória,
+  fonte do sistema no lugar do google_fonts).
+
 ## Arquitetura (resumo)
 - `domain/`: entidades, regras, `SriCalculator`, `SleepAnalytics` e as portas
   `SleepRepository` / `SettingsRepository`. Dart puro.
@@ -23,7 +29,17 @@ Windows: `sqlite3.dll` no PATH).
   `data/memory/`: fakes em memória (testes de widget e pré-visualização).
 - Um sync em nuvem futuro é outra implementação (ou decorador) das mesmas portas.
 
-## Decisões deste passo
+## Decisões da tela de Registro
+- Fora do mockup: campo **"Dia em que acordou"** (necessário para registrar noite esquecida e para a
+  regra de um registro por dia) e botão **"Nova"** etiqueta. Quem tenta registrar um dia já ocupado
+  é levado a editar o registro existente.
+- Latência vai até **180 min** (o mockup parava em 90; quem tem insônia passa disso).
+- Horário de deitar/acordar: a data é inferida (deitar depois de acordar no relógio = véspera).
+  Mais de 16h na cama pede para conferir os horários.
+- Tocar na lua já escolhida limpa a qualidade (opcional).
+- Etiquetas iniciais (cafeína, treino, tela antes de dormir, estresse) entram na criação do banco.
+
+## Decisões do passo 3
 - **Um registro de noite por dia de acordar** (MVP). Garantido em dois níveis:
   o repositório lança `DuplicateNightException` (a UI abre o registro existente)
   e o banco tem índice único parcial (`log_date` onde `is_deleted = 0`).

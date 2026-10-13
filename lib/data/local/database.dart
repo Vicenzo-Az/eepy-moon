@@ -8,7 +8,18 @@ part 'database.g.dart';
   tables: [SleepEntries, NapEntries, Tags, SleepEntryTags, AppSettingsTable],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.executor);
+  /// [seedDefaultTags]: na criação do banco, insere as etiquetas iniciais.
+  /// Só o app liga isto; os testes de repositório começam com o banco vazio.
+  AppDatabase(super.executor, {this.seedDefaultTags = false});
+
+  final bool seedDefaultTags;
+
+  static const List<(String, String)> defaultTags = [
+    ('tag-cafeina', 'cafeína'),
+    ('tag-treino', 'treino'),
+    ('tag-tela', 'tela antes de dormir'),
+    ('tag-estresse', 'estresse'),
+  ];
 
   @override
   int get schemaVersion => 1;
@@ -26,6 +37,14 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             'CREATE INDEX ix_nap_entries_log_date ON nap_entries (log_date)',
           );
+          if (seedDefaultTags) {
+            final now = DateTime.now().toUtc();
+            for (final (id, name) in defaultTags) {
+              await into(tags).insert(
+                TagsCompanion.insert(id: id, name: name, updatedAt: now),
+              );
+            }
+          }
         },
       );
 }

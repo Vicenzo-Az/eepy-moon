@@ -51,11 +51,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   /// Barra do mês de comparação já composta sobre [surface].
   Color get comparisonBar => Color.alphaBlend(
-        Color.fromRGBO(0xC9, 0xC4, 0xFF, comparisonAlpha),
+        const Color.fromRGBO(0xC9, 0xC4, 0xFF, comparisonAlpha),
         surface,
       );
 
-  /// Preset da marca Eepy Moon (padrão): fundo e acentos medidos no logo.
+  /// Preset com as cores medidas no logo da marca (opção, não é o padrão).
   static const eepy = AppPalette(
     id: 'eepy',
     name: 'Eepy',
@@ -96,10 +96,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onAccent: Color(0xFFFFFFFF),
   );
 
-  static const List<AppPalette> all = [eepy, midnight, amethyst, eclipse];
+  static const List<AppPalette> all = [midnight, eepy, amethyst, eclipse];
 
   /// Preset de quem ainda não escolheu nenhum.
-  static const AppPalette defaultPreset = eepy;
+  static const AppPalette defaultPreset = midnight;
 
   /// Preset pelo [id] gravado; id desconhecido cai no preset padrão ([defaultPreset]).
   static AppPalette byId(String id) =>

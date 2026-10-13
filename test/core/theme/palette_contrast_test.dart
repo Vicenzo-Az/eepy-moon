@@ -62,14 +62,14 @@ void main() {
     });
 
     test('byId devolve o preset gravado', () {
-      expect(AppPalette.byId('midnight'), same(AppPalette.midnight));
-    expect(AppPalette.byId('eclipse'), same(AppPalette.eclipse));
+      expect(AppPalette.byId('eepy'), same(AppPalette.eepy));
+      expect(AppPalette.byId('eclipse'), same(AppPalette.eclipse));
       expect(AppPalette.byId('amethyst'), same(AppPalette.amethyst));
     });
 
-    test('byId cai no preset padrão (Eepy) quando o id é desconhecido', () {
-      expect(AppPalette.byId('nao-existe'), same(AppPalette.eepy));
-      expect(AppPalette.defaultPreset, same(AppPalette.eepy));
+    test('byId cai no preset padrão (Meia-noite) quando o id é desconhecido', () {
+      expect(AppPalette.byId('nao-existe'), same(AppPalette.midnight));
+      expect(AppPalette.defaultPreset, same(AppPalette.midnight));
     });
   });
 }

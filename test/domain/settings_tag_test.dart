@@ -11,7 +11,7 @@ void main() {
     test('padrões', () {
       final s = AppSettings();
       expect(s.sleepGoalMinutes, 420);
-      expect(s.themePreset, 'eepy');
+      expect(s.themePreset, 'midnight');
       expect(s.sriWindowDays, 14);
       expect(s.bedtimeReminderMinutes, 1320);
       expect(s.logReminderMinutes, 540);

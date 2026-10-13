@@ -27,7 +27,7 @@ class SriResult {
   /// opostas de uma noite para outra, então a UI fixa o piso em 0.
   double? get displayScore {
     final s = score;
-    return s == null ? null : s.clamp(0.0, 100.0).toDouble();
+    return s?.clamp(0.0, 100.0).toDouble();
   }
 }
 

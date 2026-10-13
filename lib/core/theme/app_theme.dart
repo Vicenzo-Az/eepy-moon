@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_palette.dart';
+import 'app_text.dart';
 
 /// Tema escuro do app para o preset [p]. Trocar de tema é chamar de novo com
 /// outro preset; o [AppPalette] ativo fica disponível por
 /// `Theme.of(context).extension<AppPalette>()!`.
 ThemeData buildTheme(AppPalette p) {
   final base = ThemeData(brightness: Brightness.dark);
-  final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
-    bodyColor: AppPalette.text,
-    displayColor: AppPalette.text,
-  );
+  final textTheme = (AppText.useGoogleFonts
+          ? GoogleFonts.plusJakartaSansTextTheme(base.textTheme)
+          : base.textTheme)
+      .apply(bodyColor: AppPalette.text, displayColor: AppPalette.text);
 
   return base.copyWith(
     scaffoldBackgroundColor: p.bg,
