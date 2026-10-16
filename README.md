@@ -1,7 +1,7 @@
 # Eepy Moon
 
 Tokens do design system, domínio (SRI, analytics, entidades), repositórios
-abstratos, persistência local (Drift) e a tela de Registro. Etapa 5, passos 1–4a.
+abstratos, persistência local (Drift) e as telas de Registro e Home. Etapa 5, passos 1–4b.
 
 ## Rodar
 ```
@@ -38,6 +38,18 @@ Windows: `sqlite3.dll` no PATH).
   Mais de 16h na cama pede para conferir os horários.
 - Tocar na lua já escolhida limpa a qualidade (opcional).
 - Etiquetas iniciais (cafeína, treino, tela antes de dormir, estresse) entram na criação do banco.
+
+## Decisões da Home
+- **SRI e Eficiência usam a mesma janela** das Configurações (14 ou 28 dias; padrão 14). O rótulo
+  mostra a janela. Eficiência = **média** das noites da janela, não só a última.
+- SRI sem dados suficientes mostra "—" e "Faltam N noites" (precisa de 7 seguidas), nunca zero.
+- Última noite = a mais recente até hoje, com diferença para a meta. Sem registros: mensagem vazia.
+- Gráfico de 7 dias: só referência visual (sem eixo numérico), linha tracejada da meta, dia sem
+  registro = toco discreto (nunca barra zero), sonecas em contorno. O toque no gráfico ainda mostra
+  "em breve" (o gráfico mensal é o passo seguinte). Descrição falada para leitor de tela.
+- Cálculo em `presentation/home/home_summary.dart` (função pura, testada sem widget).
+- "Hoje" é lido ao montar a tela; não atualiza sozinho à meia-noite com o app aberto.
+- Navegação (Histórico/Configurações) entra junto com essas telas.
 
 ## Decisões do passo 3
 - **Um registro de noite por dia de acordar** (MVP). Garantido em dois níveis:

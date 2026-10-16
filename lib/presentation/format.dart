@@ -37,3 +37,9 @@ String formatDayLong(DateTime d, {required DateTime today}) {
   if (diff == 1) return 'ontem, $base';
   return base;
 }
+
+/// "seg", "ter"… (abreviação do dia da semana).
+String formatWeekdayShort(DateTime d) => _weekdays[d.weekday % 7];
+
+/// Fração de 0 a 1 como "95%".
+String formatPercent(double fraction) => '${(fraction * 100).round()}%';

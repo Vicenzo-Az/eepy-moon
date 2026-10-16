@@ -30,48 +30,48 @@ class MoonRating extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: Column(
-        children: [
-          ExcludeSemantics(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(end: target),
-              duration: reduce ? Duration.zero : _duration,
-              curve: Curves.easeOutCubic,
-              builder: (context, fraction, _) => CustomPaint(
-                size: const Size.square(_bigSize),
-                painter: MoonPainter(
-                  fraction: fraction,
-                  discColor: disc,
-                  litColor: AppPalette.moonLit,
-                  borderColor: AppPalette.line,
-                  glowColor: p.accent,
-                ),
+      children: [
+        ExcludeSemantics(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: target),
+            duration: reduce ? Duration.zero : _duration,
+            curve: Curves.easeOutCubic,
+            builder: (context, fraction, _) => CustomPaint(
+              size: const Size.square(_bigSize),
+              painter: MoonPainter(
+                fraction: fraction,
+                discColor: disc,
+                litColor: AppPalette.moonLit,
+                borderColor: AppPalette.line,
+                glowColor: p.accent,
               ),
             ),
           ),
-          const SizedBox(height: Space.s8),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              v == null ? 'Como foi a noite?' : kQualityLabels[v - 1],
-              style: AppText.value,
-            ),
+        ),
+        const SizedBox(height: Space.s8),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            v == null ? 'Como foi a noite?' : kQualityLabels[v - 1],
+            style: AppText.value,
           ),
-          const SizedBox(height: Space.s12),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: Space.s8,
-            runSpacing: Space.s8,
-            children: [
-              for (var i = 1; i <= 5; i++)
-                _MoonChoice(
-                  key: ValueKey('moon-$i'),
-                  number: i,
-                  selected: v == i,
-                  onTap: () => onChanged(v == i ? null : i),
-                ),
-            ],
-          ),
-        ],
+        ),
+        const SizedBox(height: Space.s12),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: Space.s8,
+          runSpacing: Space.s8,
+          children: [
+            for (var i = 1; i <= 5; i++)
+              _MoonChoice(
+                key: ValueKey('moon-$i'),
+                number: i,
+                selected: v == i,
+                onTap: () => onChanged(v == i ? null : i),
+              ),
+          ],
+        ),
+      ],
       ),
     );
   }

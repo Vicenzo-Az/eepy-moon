@@ -48,4 +48,11 @@ void main() {
       );
     });
   });
+
+  test('formatWeekdayShort e formatPercent', () {
+    expect(formatWeekdayShort(DateTime.utc(2026, 10, 12)), 'seg');
+    expect(formatWeekdayShort(DateTime.utc(2026, 10, 11)), 'dom');
+    expect(formatPercent(0.948152), '95%');
+    expect(formatPercent(1), '100%');
+  });
 }
