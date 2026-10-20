@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/app_palette.dart';
 import '../core/theme/app_theme.dart';
-import '../presentation/home/home_screen.dart';
+import '../presentation/shell/app_shell.dart';
 import 'providers.dart';
 
 class EepyMoonApp extends ConsumerWidget {
@@ -27,7 +27,7 @@ class EepyMoonApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const HomeScreen(),
+      home: const AppShell(),
     );
   }
 }

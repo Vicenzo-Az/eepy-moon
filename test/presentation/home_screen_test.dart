@@ -1,9 +1,9 @@
 import 'package:eepy_moon/app/providers.dart';
 import 'package:eepy_moon/data/memory/in_memory_repositories.dart';
 import 'package:eepy_moon/domain/entities/sleep_entry.dart';
-import 'package:eepy_moon/domain/services/sleep_analytics.dart';
 import 'package:eepy_moon/presentation/home/home_screen.dart';
 import 'package:eepy_moon/presentation/home/week_chart.dart';
+import 'package:eepy_moon/domain/services/sleep_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

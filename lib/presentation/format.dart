@@ -43,3 +43,17 @@ String formatWeekdayShort(DateTime d) => _weekdays[d.weekday % 7];
 
 /// Fração de 0 a 1 como "95%".
 String formatPercent(double fraction) => '${(fraction * 100).round()}%';
+
+const List<String> _monthsLong = [
+  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro', //
+];
+
+/// "outubro de 2026".
+String formatMonthYear(DateTime d) => '${_monthsLong[d.month - 1]} de ${d.year}';
+
+/// "6 – 12 out" (ou "28 set – 4 out" quando cruza o mês).
+String formatDayRange(DateTime a, DateTime b) {
+  if (a.month == b.month) return '${a.day} – ${b.day} ${_months[b.month - 1]}';
+  return '${a.day} ${_months[a.month - 1]} – ${b.day} ${_months[b.month - 1]}';
+}

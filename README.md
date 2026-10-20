@@ -1,7 +1,7 @@
 # Eepy Moon
 
 Tokens do design system, domínio (SRI, analytics, entidades), repositórios
-abstratos, persistência local (Drift) e as telas de Registro e Home. Etapa 5, passos 1–4b.
+abstratos, persistência local (Drift) e as telas de Registro, Home e Histórico. Etapa 5, passos 1–4c.
 
 ## Rodar
 ```
@@ -50,6 +50,18 @@ Windows: `sqlite3.dll` no PATH).
 - Cálculo em `presentation/home/home_summary.dart` (função pura, testada sem widget).
 - "Hoje" é lido ao montar a tela; não atualiza sozinho à meia-noite com o app aberto.
 - Navegação (Histórico/Configurações) entra junto com essas telas.
+
+## Decisões do Histórico
+- Navegação principal: barra inferior (Início / Histórico), cada aba mantém seu estado. Configurações
+  entra como terceira aba com a tela.
+- Mês navegável com ‹ ›; não avança além do mês atual. Mês sem noites mostra estado vazio com
+  "Registrar noite".
+- Semanas de segunda a domingo, mais recente primeiro; a média da semana conta só as noites do mês
+  mostrado. Resumo do mês: sono médio, eficiência média e noites na meta.
+- Um card expandido por vez. Excluir pede confirmação dentro do próprio card e oferece "Desfazer"
+  (restaura; se o dia foi ocupado nesse meio tempo, avisa). Editar abre o Registro da noite.
+- Sonecas aparecem só como informação no detalhe do dia (soma); editar/excluir sonecas fica para depois.
+- Cálculo em `presentation/historico/history_model.dart` (função pura, testada sem widget).
 
 ## Decisões do passo 3
 - **Um registro de noite por dia de acordar** (MVP). Garantido em dois níveis:

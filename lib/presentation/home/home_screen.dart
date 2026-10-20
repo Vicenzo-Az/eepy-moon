@@ -9,6 +9,7 @@ import '../format.dart';
 import '../registro/registro_screen.dart';
 import '../widgets/app_card.dart';
 import '../widgets/moon_painter.dart';
+import '../widgets/quality_moon.dart';
 import 'home_summary.dart';
 import 'week_chart.dart';
 
@@ -203,22 +204,12 @@ class _LastNightCard extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CustomPaint(
-                        painter: MoonPainter(
-                          fraction: kMoonPhases[q - 1],
-                          discColor: AppPalette.field,
-                          litColor: AppPalette.moonLit,
-                          radiusFactor: 0.4,
-                        ),
-                      ),
-                    ),
+                    QualityMoon(quality: q),
                     const SizedBox(width: Space.s4),
                     Text(
                       kQualityLabels[q - 1],
-                      style: AppText.caption.copyWith(color: AppPalette.muted),
+                      style:
+                          AppText.caption.copyWith(color: AppPalette.muted),
                     ),
                   ],
                 ),
@@ -273,7 +264,8 @@ class _StatCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         _sectionLabel(label),
-                        style: AppText.label.copyWith(color: AppPalette.muted),
+                        style:
+                            AppText.label.copyWith(color: AppPalette.muted),
                       ),
                     ),
                     const SizedBox(width: Space.s4),
@@ -295,7 +287,8 @@ class _StatCard extends StatelessWidget {
                       if (unit != null)
                         TextSpan(
                           text: unit,
-                          style: AppText.body.copyWith(color: AppPalette.muted),
+                          style: AppText.body
+                              .copyWith(color: AppPalette.muted),
                         ),
                     ],
                   ),
@@ -441,10 +434,7 @@ List<(String, String)> _sriCurrent(HomeSummary h) {
     final missing = h.sriNightsMissing;
     return [
       ('Noites registradas ($window)', '$nights'),
-      (
-        'Para aparecer',
-        missing == 1 ? 'falta 1 noite' : 'faltam $missing noites'
-      ),
+      ('Para aparecer', missing == 1 ? 'falta 1 noite' : 'faltam $missing noites'),
     ];
   }
   return [
@@ -498,7 +488,8 @@ Future<void> _showMetricDialog(
                   children: [
                     Text(
                       _sectionLabel('Seu estado atual'),
-                      style: AppText.label.copyWith(color: AppPalette.muted),
+                      style:
+                          AppText.label.copyWith(color: AppPalette.muted),
                     ),
                     const SizedBox(height: Space.s8),
                     for (final (label, value) in current)
@@ -519,7 +510,8 @@ Future<void> _showMetricDialog(
                               child: Text(
                                 value,
                                 textAlign: TextAlign.end,
-                                style: AppText.body.copyWith(color: p.accent2),
+                                style: AppText.body
+                                    .copyWith(color: p.accent2),
                               ),
                             ),
                           ],

@@ -55,4 +55,13 @@ void main() {
     expect(formatPercent(0.948152), '95%');
     expect(formatPercent(1), '100%');
   });
+
+  test('formatMonthYear e formatDayRange', () {
+    expect(formatMonthYear(DateTime.utc(2026, 10, 12)), 'outubro de 2026');
+    expect(formatMonthYear(DateTime.utc(2026, 3)), 'março de 2026');
+    expect(formatDayRange(DateTime.utc(2026, 10, 5), DateTime.utc(2026, 10, 11)),
+        '5 – 11 out');
+    expect(formatDayRange(DateTime.utc(2026, 9, 28), DateTime.utc(2026, 10, 4)),
+        '28 set – 4 out');
+  });
 }
