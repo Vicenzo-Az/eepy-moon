@@ -1,7 +1,7 @@
 # Eepy Moon
 
 Tokens do design system, domínio (SRI, analytics, entidades), repositórios
-abstratos, persistência local (Drift) e as telas de Registro, Home e Histórico. Etapa 5, passos 1–4c.
+abstratos, persistência local (Drift) e as telas de Registro, Home, Histórico e Configurações. Etapa 5, passos 1–4d.
 
 ## Rodar
 ```
@@ -62,6 +62,13 @@ Windows: `sqlite3.dll` no PATH).
   (restaura; se o dia foi ocupado nesse meio tempo, avisa). Editar abre o Registro da noite.
 - Sonecas aparecem só como informação no detalhe do dia (soma); editar/excluir sonecas fica para depois.
 - Cálculo em `presentation/historico/history_model.dart` (função pura, testada sem widget).
+
+## Decisões das Configurações
+- Tudo salva na hora (sem botão "Salvar"); trocar de tema é imediato (o app observa as configurações).
+- Meta: botões − / + de 15 em 15 min, de 4h a 12h (limites do domínio). Janela do SRI: 14 ou 28 dias.
+- Lembretes: o liga/desliga e o horário já são gravados, mas **nenhuma notificação dispara ainda** —
+  isso entra na etapa de lembretes locais (a tela avisa o usuário). Backup: "Em breve".
+- Terceira aba da barra inferior, rotulada "Ajustes" (cabe melhor que "Configurações").
 
 ## Decisões do passo 3
 - **Um registro de noite por dia de acordar** (MVP). Garantido em dois níveis:

@@ -19,6 +19,12 @@ ThemeData buildTheme(AppPalette p) {
     colorScheme: ColorScheme.dark(
       primary: p.accent,
       onPrimary: p.onAccent,
+      secondary: p.accent,
+      onSecondary: p.onAccent,
+      secondaryContainer:
+          Color.alphaBlend(p.accent.withValues(alpha: 0.28), p.surface),
+      onSecondaryContainer: p.accent2,
+      tertiary: p.accent2,
       surface: p.surface,
       onSurface: AppPalette.text,
       error: AppPalette.danger,

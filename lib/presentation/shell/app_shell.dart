@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text.dart';
+import '../configuracoes/configuracoes_screen.dart';
 import '../historico/historico_screen.dart';
 import '../home/home_screen.dart';
 
 /// Navegação principal. Cada aba mantém seu estado (IndexedStack).
-/// Configurações entra como terceira aba junto com a própria tela.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -23,7 +23,7 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [HomeScreen(), HistoricoScreen()],
+        children: const [HomeScreen(), HistoricoScreen(), ConfiguracoesScreen()],
       ),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
@@ -51,6 +51,11 @@ class _AppShellState extends State<AppShell> {
               icon: Icon(Icons.calendar_month_outlined),
               selectedIcon: Icon(Icons.calendar_month),
               label: 'Histórico',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: 'Ajustes',
             ),
           ],
         ),
