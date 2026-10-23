@@ -46,3 +46,12 @@ final nightsProvider = StreamProvider<List<SleepEntry>>(
 final napsProvider = StreamProvider<List<NapEntry>>(
   (ref) => ref.watch(sleepRepositoryProvider).watchNaps(),
 );
+
+/// Aba aberta na navegação principal (0 Início, 1 Histórico, 2 Análises,
+/// 3 Ajustes). Telas podem mudar de aba, como a Home ao abrir as Análises.
+const int kTabHome = 0;
+const int kTabHistory = 1;
+const int kTabAnalysis = 2;
+const int kTabSettings = 3;
+
+final shellTabProvider = StateProvider<int>((ref) => kTabHome);

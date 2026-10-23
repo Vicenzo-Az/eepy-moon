@@ -21,8 +21,7 @@ ThemeData buildTheme(AppPalette p) {
       onPrimary: p.onAccent,
       secondary: p.accent,
       onSecondary: p.onAccent,
-      secondaryContainer:
-          Color.alphaBlend(p.accent.withValues(alpha: 0.28), p.surface),
+      secondaryContainer: Color.alphaBlend(p.accent.withValues(alpha: 0.28), p.surface),
       onSecondaryContainer: p.accent2,
       tertiary: p.accent2,
       surface: p.surface,

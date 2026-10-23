@@ -68,8 +68,9 @@ void main() {
 
   testWidgets('meta trava nos limites de 4h e 12h', (tester) async {
     await pumpConfig(tester, initial: AppSettings(sleepGoalMinutes: 240));
-    IconButton btn(String tip) => tester.widget<IconButton>(find.widgetWithIcon(
-        IconButton, tip == 'down' ? Icons.remove_rounded : Icons.add_rounded));
+    IconButton btn(String tip) =>
+        tester.widget<IconButton>(find.widgetWithIcon(
+            IconButton, tip == 'down' ? Icons.remove_rounded : Icons.add_rounded));
     expect(btn('down').onPressed, isNull);
     expect(btn('up').onPressed, isNotNull);
   });

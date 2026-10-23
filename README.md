@@ -1,7 +1,7 @@
 # Eepy Moon
 
 Tokens do design system, domínio (SRI, analytics, entidades), repositórios
-abstratos, persistência local (Drift) e as telas de Registro, Home, Histórico e Configurações. Etapa 5, passos 1–4d.
+abstratos, persistência local (Drift) e as telas de Registro, Home, Histórico, Configurações e Gráfico mensal. Etapa 5, passos 1–4f.
 
 ## Rodar
 ```
@@ -69,6 +69,21 @@ Windows: `sqlite3.dll` no PATH).
 - Lembretes: o liga/desliga e o horário já são gravados, mas **nenhuma notificação dispara ainda** —
   isso entra na etapa de lembretes locais (a tela avisa o usuário). Backup: "Em breve".
 - Terceira aba da barra inferior, rotulada "Ajustes" (cabe melhor que "Configurações").
+
+## Decisões das Análises (gráfico mensal e comparação)
+- Aba própria na barra inferior ("Análises"); tocar no gráfico de 7 dias da Home leva a ela. A aba
+  ativa fica em `shellTabProvider`.
+- Uma barra por dia do mês, eixo Y em horas, linha tracejada da meta, sonecas em contorno (com
+  interruptor "Mostrar sonecas"). Sem barra de rolagem.
+- Dia escolhido tocando ou **arrastando o dedo**, ou pelos ‹ › de 48dp. Abre em hoje (mês atual) ou no
+  último dia com registro. Acessível como "slider".
+- **Comparação detalhada (como no mockup):** seletor de mês principal e de comparação (lista de meses
+  com a contagem de noites; o mês já usado no outro seletor fica bloqueado); o outro mês é desenhado
+  por trás, na mesma escala, alinhado pelo dia do mês; leitura do dia com uma linha por mês e
+  "Diferença"; tabela **Média de sono / Eficiência / Noites na meta / SRI** com colunas dos dois meses
+  e "Dif." (↑ em destaque, ↓ discreta; pp = pontos percentuais). A diferença é calculada sobre os
+  números já arredondados que o usuário lê.
+- SRI do mês: só com 7 noites seguidas; senão "--".
 
 ## Decisões do passo 3
 - **Um registro de noite por dia de acordar** (MVP). Garantido em dois níveis:

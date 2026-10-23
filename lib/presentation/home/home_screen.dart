@@ -60,7 +60,12 @@ class HomeScreen extends ConsumerWidget {
                         if (summary == null)
                           const _Skeleton()
                         else
-                          _Content(summary: summary),
+                          _Content(
+                            summary: summary,
+                            onOpenAnalysis: () => ref
+                                .read(shellTabProvider.notifier)
+                                .state = kTabAnalysis,
+                          ),
                       ],
                     ),
             ),
@@ -97,9 +102,10 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.summary});
+  const _Content({required this.summary, required this.onOpenAnalysis});
 
   final HomeSummary summary;
+  final VoidCallback onOpenAnalysis;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +126,7 @@ class _Content extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Space.s12),
-        _WeekCard(summary: summary),
+        _WeekCard(summary: summary, onOpenAnalysis: onOpenAnalysis),
       ],
     );
   }
@@ -370,9 +376,10 @@ class _EfficiencyCard extends StatelessWidget {
 }
 
 class _WeekCard extends StatelessWidget {
-  const _WeekCard({required this.summary});
+  const _WeekCard({required this.summary, required this.onOpenAnalysis});
 
   final HomeSummary summary;
+  final VoidCallback onOpenAnalysis;
 
   @override
   Widget build(BuildContext context) {
@@ -402,14 +409,7 @@ class _WeekCard extends StatelessWidget {
             days: summary.week,
             goalMinutes: summary.goalMinutes,
             today: summary.today,
-            onTap: () {
-              // O gráfico mensal entra num passo seguinte.
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(content: Text('Gráfico mensal em breve.')),
-                );
-            },
+            onTap: onOpenAnalysis,
           ),
           const SizedBox(height: Space.s12),
           Text(

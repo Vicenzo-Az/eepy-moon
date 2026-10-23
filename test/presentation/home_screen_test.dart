@@ -5,6 +5,7 @@ import 'package:eepy_moon/presentation/home/home_screen.dart';
 import 'package:eepy_moon/presentation/home/week_chart.dart';
 import 'package:eepy_moon/domain/services/sleep_analytics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fixtures.dart';
@@ -123,12 +124,14 @@ void main() {
     expect(find.text('Dia em que acordou'), findsOneWidget);
   });
 
-  testWidgets('tocar no gráfico responde (gráfico mensal ainda não existe)',
-      (tester) async {
+  testWidgets('tocar no gráfico leva para a aba Análises', (tester) async {
     await pumpHome(tester, nights: octoberFixture());
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
+    expect(container.read(shellTabProvider), kTabHome);
     await tester.tap(find.byType(WeekChart));
     await tester.pump();
-    expect(find.text('Gráfico mensal em breve.'), findsOneWidget);
+    expect(container.read(shellTabProvider), kTabAnalysis);
   });
 
   test('descrição falada do gráfico cita dias sem registro e a meta', () {
