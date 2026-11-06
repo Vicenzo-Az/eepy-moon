@@ -5,7 +5,9 @@ import '../core/clock.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/nap_entry.dart';
 import '../domain/entities/sleep_entry.dart';
+import '../data/memory/fake_reminder_scheduler.dart';
 import '../domain/entities/tag.dart';
+import '../domain/reminders/reminder_scheduler.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/sleep_repository.dart';
 
@@ -55,3 +57,33 @@ const int kTabAnalysis = 2;
 const int kTabSettings = 3;
 
 final shellTabProvider = StateProvider<int>((ref) => kTabHome);
+
+/// Agendador de lembretes. O `main` injeta o real; sem isso, não faz nada.
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => const NoopReminderScheduler(),
+);
+
+/// Mantém os lembretes do sistema iguais às configurações: sincroniza na
+/// primeira leitura (cada abertura do app reagenda) e sempre que algo dos
+/// lembretes muda. Outras mudanças (tema, meta) não mexem nos agendamentos.
+final reminderSyncProvider = Provider<void>((ref) {
+  final scheduler = ref.watch(reminderSchedulerProvider);
+  (bool, int, bool, int)? last;
+  ref.listen<AsyncValue<AppSettings>>(
+    settingsProvider,
+    (previous, next) {
+      final s = next.valueOrNull;
+      if (s == null) return;
+      final key = (
+        s.bedtimeReminderEnabled,
+        s.bedtimeReminderMinutes,
+        s.logReminderEnabled,
+        s.logReminderMinutes,
+      );
+      if (key == last) return;
+      last = key;
+      syncReminders(s, scheduler);
+    },
+    fireImmediately: true,
+  );
+});

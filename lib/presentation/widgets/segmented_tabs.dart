@@ -35,6 +35,7 @@ class SegmentedTabs extends StatelessWidget {
                 selected: i == selectedIndex,
                 label: labels[i],
                 excludeSemantics: true,
+                onTap: () => onChanged(i),
                 child: InkWell(
                   borderRadius: Radii.r8,
                   onTap: () => onChanged(i),

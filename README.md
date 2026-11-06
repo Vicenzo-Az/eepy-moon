@@ -77,11 +77,16 @@ Windows: `sqlite3.dll` no PATH).
   interruptor "Mostrar sonecas"). Sem barra de rolagem.
 - Dia escolhido tocando ou **arrastando o dedo**, ou pelos ‹ › de 48dp. Abre em hoje (mês atual) ou no
   último dia com registro. Acessível como "slider".
-- **Comparação detalhada (como no mockup):** seletor de mês principal e de comparação (lista de meses
-  com a contagem de noites; o mês já usado no outro seletor fica bloqueado); o outro mês é desenhado
-  por trás, na mesma escala, alinhado pelo dia do mês; leitura do dia com uma linha por mês e
+- **Comparação detalhada:** interruptor "Comparar com outro mês" no topo; dois **chips** de mesmo
+  tamanho (mês + nº de noites). O chip abre uma **folha com navegação por ano** (‹ 2026 ›) e grade de
+  12 meses, cada um com a contagem de noites: escala para qualquer histórico (só crescem os anos, que
+  se percorrem com as setas; o limite é o ano do registro mais antigo). Meses futuros e o mês do outro
+  chip ficam bloqueados.
+- Gráfico em um cartão (interruptor de sonecas no cabeçalho, legenda da meta e da soneca); o **dia
+  escolhido** tem cartão próprio (‹ título › + valor grande). Na comparação, um bloco por mês, **iguais
+  em largura e altura**, com a diferença embaixo. O outro mês é desenhado por trás, na mesma escala, alinhado pelo dia do mês; leitura do dia com uma linha por mês e
   "Diferença"; tabela **Média de sono / Eficiência / Noites na meta / SRI** com colunas dos dois meses
-  e "Dif." (↑ em destaque, ↓ discreta; pp = pontos percentuais). A diferença é calculada sobre os
+  e "Dif." (↑ em destaque, ↓ discreta; diferenças de eficiência e metas em %). A diferença é calculada sobre os
   números já arredondados que o usuário lê.
 - SRI do mês: só com 7 noites seguidas; senão "--".
 
@@ -106,3 +111,30 @@ Windows: `sqlite3.dll` no PATH).
 - Horário de verão não é tratado (o Brasil não tem desde 2019).
 - Apagar uma etiqueta não reemite `watchNights` (observe `watchTags`).
 - google_fonts baixa a fonte em runtime; embutir Plus Jakarta Sans para uso offline.
+
+## Lembretes locais
+
+- Porta `ReminderScheduler` (domínio) + `syncReminders(settings, scheduler)`: liga agenda, desliga cancela. Só o `LocalNotificationsScheduler` conhece o plugin `flutter_local_notifications`.
+- Horário é hora de parede; a próxima ocorrência vira instante UTC e repete por horário (`DateTimeComponents.time`), sem precisar do nome do fuso. O app reagenda a cada abertura, então mudança de fuso se corrige na próxima abertura.
+- Agendamento aproximado (`inexactAllowWhileIdle`): não exige permissão de alarme exato; pode atrasar alguns minutos.
+- Ao ligar um lembrete, pede permissão; se negada, o lembrete fica desligado e aparece um aviso.
+- `reminderSyncProvider` só reagenda quando um dos 4 campos de lembrete muda.
+
+### Configuração manual das plataformas
+
+Android (`android/app/build.gradle(.kts)`): `compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17; isCoreLibraryDesugaringEnabled = true }`, `kotlinOptions { jvmTarget = "17" }` e `dependencies { coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4") }`.
+
+`AndroidManifest.xml`: permissões `POST_NOTIFICATIONS` e `RECEIVE_BOOT_COMPLETED`; dentro de `<application>` os receivers `com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver` e `ScheduledNotificationBootReceiver` (este com intent-filter `BOOT_COMPLETED`, `exported="false"` no primeiro). Conferir o exemplo na documentação da versão instalada.
+
+iOS (`AppDelegate`): `UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate`.
+
+## Acessibilidade
+
+- Controles que usam `Semantics(excludeSemantics: true)` declaram `onTap` no próprio nó (senão o TalkBack lê o rótulo, mas não ativa o controle). `test/presentation/a11y_test.dart` verifica isso e as guidelines de alvo de toque (48dp) e de rótulo.
+- Contraste de todos os presets: `test/core/theme/palette_contrast_test.dart`.
+- Animações respeitam "remover animações" do sistema (`MediaQuery.disableAnimationsOf`).
+- Verificação manual recomendada: TalkBack ligado percorrendo as 4 abas e o Registro; Configurações do sistema → tamanho da fonte no máximo e "tamanho de exibição" grande (os testes automáticos não cobrem isso: a fonte de teste, Ahem, é larga demais para um teste de escala ser confiável).
+
+## Fonte embutida
+
+Plus Jakarta Sans (Regular 400, Medium 500, SemiBold 600 e Bold 700; licença OFL; o app só usa 400 e 500, os outros dois evitam erro caso um widget do Material peça negrito) está em `assets/google_fonts/`, declarada no `pubspec.yaml`. O `google_fonts` usa esses arquivos pelo nome (`PlusJakartaSans-Regular.ttf`, `-Medium.ttf`) e `allowRuntimeFetching = false` no `main` impede download. Se um dia algum texto usar outro peso (ex.: 300), adicione o arquivo correspondente, senão o app dará erro nesse texto em vez de baixar a fonte.

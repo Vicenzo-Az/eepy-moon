@@ -535,6 +535,7 @@ class _MonthCell extends StatelessWidget {
         selected: selected,
         label: '${formatMonthYear(month)}, $n',
         excludeSemantics: true,
+        onTap: disabled ? null : () => Navigator.of(context).pop(month),
         child: Material(
           color: selected ? accent.withValues(alpha: 0.28) : AppPalette.field,
           shape: RoundedRectangleBorder(

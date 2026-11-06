@@ -12,6 +12,7 @@ class EepyMoonApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(reminderSyncProvider);
     final presetId = ref.watch(settingsProvider).valueOrNull?.themePreset;
     final palette =
         presetId == null ? AppPalette.defaultPreset : AppPalette.byId(presetId);

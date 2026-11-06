@@ -27,6 +27,7 @@ class _FieldBox extends StatelessWidget {
       button: true,
       label: semanticsLabel,
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         borderRadius: Radii.r8,
         onTap: onTap,

@@ -98,6 +98,7 @@ class _MoonChoice extends StatelessWidget {
       selected: selected,
       label: 'Qualidade $number de 5: ${kQualityLabels[number - 1]}',
       excludeSemantics: true,
+      onTap: onTap,
       child: InkResponse(
         onTap: onTap,
         radius: Sizes.minTap / 2,

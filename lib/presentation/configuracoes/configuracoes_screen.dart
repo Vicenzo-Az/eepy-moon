@@ -29,6 +29,36 @@ class ConfiguracoesScreen extends ConsumerWidget {
     return ref.read(settingsRepositoryProvider).save(next);
   }
 
+  /// Liga/desliga um lembrete. Ao ligar, pede a permissão de notificação: se o
+  /// sistema negar, o lembrete continua desligado e o usuário é avisado.
+  Future<void> _toggleReminder(
+    BuildContext context,
+    WidgetRef ref,
+    AppSettings current,
+    bool enable,
+    AppSettings Function(AppSettings s) change,
+  ) async {
+    if (enable) {
+      final messenger = ScaffoldMessenger.of(context);
+      final granted =
+          await ref.read(reminderSchedulerProvider).requestPermission();
+      if (!granted) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Sem permissão para notificações. Ative nas configurações do '
+                'sistema para receber os lembretes.',
+              ),
+            ),
+          );
+        return;
+      }
+    }
+    await _update(ref, current, change);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
@@ -110,9 +140,11 @@ class ConfiguracoesScreen extends ConsumerWidget {
                       title: 'Hora de deitar',
                       enabled: s.bedtimeReminderEnabled,
                       minutes: s.bedtimeReminderMinutes,
-                      onToggle: (v) => _update(
+                      onToggle: (v) => _toggleReminder(
+                        context,
                         ref,
                         s,
+                        v,
                         (x) => x.copyWith(bedtimeReminderEnabled: v),
                       ),
                       onTime: (m) => _update(
@@ -126,9 +158,11 @@ class ConfiguracoesScreen extends ConsumerWidget {
                       title: 'Registrar a noite',
                       enabled: s.logReminderEnabled,
                       minutes: s.logReminderMinutes,
-                      onToggle: (v) => _update(
+                      onToggle: (v) => _toggleReminder(
+                        context,
                         ref,
                         s,
+                        v,
                         (x) => x.copyWith(logReminderEnabled: v),
                       ),
                       onTime: (m) => _update(
@@ -139,8 +173,9 @@ class ConfiguracoesScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: Space.s12),
                     Text(
-                      'Os horários já ficam salvos; as notificações em si '
-                      'chegam numa próxima versão.',
+                      'Uma notificação por dia, no horário escolhido. Pode '
+                      'atrasar alguns minutos, conforme a economia de bateria '
+                      'do aparelho.',
                       style: AppText.caption.copyWith(color: AppPalette.muted),
                     ),
                   ],

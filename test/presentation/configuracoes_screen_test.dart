@@ -1,6 +1,8 @@
 import 'package:eepy_moon/app/providers.dart';
 import 'package:eepy_moon/data/memory/in_memory_repositories.dart';
+import 'package:eepy_moon/data/memory/fake_reminder_scheduler.dart';
 import 'package:eepy_moon/domain/entities/app_settings.dart';
+import 'package:eepy_moon/domain/reminders/reminder_scheduler.dart';
 import 'package:eepy_moon/presentation/configuracoes/configuracoes_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import '../support/test_app.dart';
 Future<InMemorySettingsRepository> pumpConfig(
   WidgetTester tester, {
   AppSettings? initial,
+  ReminderScheduler? scheduler,
 }) async {
   tester.view.physicalSize = const Size(1080, 6000);
   tester.view.devicePixelRatio = 3;
@@ -23,6 +26,8 @@ Future<InMemorySettingsRepository> pumpConfig(
         sleepRepositoryProvider.overrideWithValue(InMemorySleepRepository()),
         settingsRepositoryProvider.overrideWithValue(repo),
         clockProvider.overrideWithValue(testClock),
+        if (scheduler != null)
+          reminderSchedulerProvider.overrideWithValue(scheduler),
       ],
       home: const ConfiguracoesScreen(),
     ),
@@ -103,5 +108,25 @@ void main() {
     expect(s.themePreset, 'eclipse');
     expect(s.sleepGoalMinutes, 480);
     expect(s.sriWindowDays, 28);
+  });
+
+  testWidgets('ligar lembrete pede permissão e salva quando concedida',
+      (tester) async {
+    final scheduler = FakeReminderScheduler();
+    final repo = await pumpConfig(tester, scheduler: scheduler);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(scheduler.permissionRequests, 1);
+    expect((await repo.load()).bedtimeReminderEnabled, isTrue);
+  });
+
+  testWidgets('permissão negada: lembrete continua desligado e avisa',
+      (tester) async {
+    final scheduler = FakeReminderScheduler(permissionGranted: false);
+    final repo = await pumpConfig(tester, scheduler: scheduler);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect((await repo.load()).bedtimeReminderEnabled, isFalse);
+    expect(find.textContaining('Sem permissão'), findsOneWidget);
   });
 }

@@ -2,8 +2,8 @@ import 'package:eepy_moon/app/providers.dart';
 import 'package:eepy_moon/data/memory/in_memory_repositories.dart';
 import 'package:eepy_moon/domain/entities/nap_entry.dart';
 import 'package:eepy_moon/domain/entities/sleep_entry.dart';
-import 'package:eepy_moon/presentation/mensal/mensal_screen.dart';
 import 'package:eepy_moon/presentation/mensal/month_bar_chart.dart';
+import 'package:eepy_moon/presentation/mensal/mensal_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -131,11 +131,9 @@ void main() {
       isNull,
     );
     expect(
-      tester
-          .widget<IconButton>(
-            find.widgetWithIcon(IconButton, Icons.chevron_right_rounded).last,
-          )
-          .onPressed,
+      tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.chevron_right_rounded).last,
+      ).onPressed,
       isNull,
     );
 
@@ -143,8 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2026'), findsNothing); // folha fechou
     expect(find.text('Setembro 2026'), findsOneWidget); // chip atualizado
-    expect(
-        find.textContaining('Dia 9 ·'), findsOneWidget); // último com registro
+    expect(find.textContaining('Dia 9 ·'), findsOneWidget); // último com registro
   });
 
   testWidgets('com histórico de vários anos, as setas trocam o ano',
@@ -165,11 +162,9 @@ void main() {
     expect(find.text('2025'), findsOneWidget);
     // não há registro antes de 2025: a seta de ano anterior trava.
     expect(
-      tester
-          .widget<IconButton>(
-            find.widgetWithIcon(IconButton, Icons.chevron_left_rounded).last,
-          )
-          .onPressed,
+      tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.chevron_left_rounded).last,
+      ).onPressed,
       isNull,
     );
 
