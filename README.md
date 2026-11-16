@@ -138,3 +138,17 @@ iOS (`AppDelegate`): `UNUserNotificationCenter.current().delegate = self as? UNU
 ## Fonte embutida
 
 Plus Jakarta Sans (Regular 400, Medium 500, SemiBold 600 e Bold 700; licença OFL; o app só usa 400 e 500, os outros dois evitam erro caso um widget do Material peça negrito) está em `assets/google_fonts/`, declarada no `pubspec.yaml`. O `google_fonts` usa esses arquivos pelo nome (`PlusJakartaSans-Regular.ttf`, `-Medium.ttf`) e `allowRuntimeFetching = false` no `main` impede download. Se um dia algum texto usar outro peso (ex.: 300), adicione o arquivo correspondente, senão o app dará erro nesse texto em vez de baixar a fonte.
+
+## Ícone e splash
+
+Gerados a partir do logo (lua + nuvem, sem o texto): `assets/icon/icon.png` (1024px, fundo #080B20, iOS e Android antigo) e `assets/icon/icon_foreground.png` (1024px, fundo transparente, lua dentro da zona segura de 66% do ícone adaptativo do Android).
+
+    flutter pub get
+    dart run flutter_launcher_icons
+    dart run flutter_native_splash:create
+
+Os dois comandos escrevem nas pastas `android/` e `ios/`. Depois, desinstale o app e rode `flutter run` de novo (o Android guarda o ícone antigo).
+
+## Diálogos, SnackBars e seletores
+
+Estilizados no tema (`buildTheme`), não em cada chamada: `dialogTheme`, `snackBarTheme` (flutuante, com borda `line`), `bottomSheetTheme`, `timePickerTheme`, `datePickerTheme` e `textButtonTheme` (alvo de 48dp, texto em `accent2`). Todos usam a "superfície elevada" (surface + véu branco de 3%), que sai da paleta do preset. `test/core/theme/app_theme_test.dart` confere o contraste sobre ela em todos os presets.
