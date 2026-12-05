@@ -28,10 +28,8 @@ void main() {
 
       test('contraste (4,5:1) do texto sobre a superfície elevada', () {
         expect(contrast(AppPalette.text, raised), greaterThanOrEqualTo(4.5));
-        expect(contrast(p.accent2, raised),
-            greaterThanOrEqualTo(4.5)); // botões, ação do snackbar
-        expect(contrast(p.accent2, tint),
-            greaterThanOrEqualTo(4.5)); // hora selecionada
+        expect(contrast(p.accent2, raised), greaterThanOrEqualTo(4.5)); // botões, ação do snackbar
+        expect(contrast(p.accent2, tint), greaterThanOrEqualTo(4.5)); // hora selecionada
         expect(contrast(AppPalette.muted, raised), greaterThanOrEqualTo(4.5));
       });
     });

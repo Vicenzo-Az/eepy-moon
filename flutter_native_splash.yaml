@@ -1,7 +1,9 @@
 # Gera a splash: dart run flutter_native_splash:create
+# Céu estrelado (splash_bg.png) com a lua no centro. Só uma de color/background_image.
 flutter_native_splash:
-  color: "#080B20"
+  background_image: assets/icon/splash_bg.png
   image: assets/icon/icon_foreground.png
+  # Android 12+ só aceita cor lisa + ícone (limitação do sistema, sem céu).
   android_12:
     color: "#080B20"
     image: assets/icon/icon_foreground.png

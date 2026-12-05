@@ -35,3 +35,4 @@ flutter:
   # arquivos aqui antes de tentar a rede.
   assets:
     - assets/google_fonts/
+    - assets/icon/icon_foreground.png

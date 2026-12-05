@@ -152,3 +152,9 @@ Os dois comandos escrevem nas pastas `android/` e `ios/`. Depois, desinstale o a
 ## Diálogos, SnackBars e seletores
 
 Estilizados no tema (`buildTheme`), não em cada chamada: `dialogTheme`, `snackBarTheme` (flutuante, com borda `line`), `bottomSheetTheme`, `timePickerTheme`, `datePickerTheme` e `textButtonTheme` (alvo de 48dp, texto em `accent2`). Todos usam a "superfície elevada" (surface + véu branco de 3%), que sai da paleta do preset. `test/core/theme/app_theme_test.dart` confere o contraste sobre ela em todos os presets.
+
+Splash: `assets/icon/splash_bg.png` (1290x2796, céu estrelado gerado por script, centro livre para a lua) como `background_image`, com a lua por cima. No Android 12+ o sistema só permite cor lisa + ícone, então lá a splash não tem estrelas. A splash nativa é estática: estrelas piscando exigiriam uma tela de abertura em Flutter logo depois dela.
+
+### Céu estrelado em Flutter
+
+Como o Android 12+ ignora a imagem de fundo da splash nativa, o céu estrelado é uma tela em Flutter (`presentation/intro/starry_intro.dart`): estrelas que piscam (laço fechado, sem salto), a lua no centro e a frase da marca. `IntroGate` a mantém por no mínimo 1,6 s e até as configurações carregarem, depois troca para o app com fade. A cor de fundo é a mesma da splash nativa do Android 12+ (#080B20), então a passagem de uma para a outra não aparece. Com "remover animações" ligado, o céu fica parado e a troca é imediata.
