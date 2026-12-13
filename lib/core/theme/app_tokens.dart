@@ -24,4 +24,8 @@ abstract final class Radii {
 abstract final class Sizes {
   /// Alvo de toque mínimo (dp), mesmo quando o desenho do controle é menor.
   static const double minTap = 48;
+
+  /// Rodapé da Home reservado ao botão "Registrar" flutuante: do topo da barra
+  /// ao topo do botão (16 + 12 + 52) mais 12 de folga abaixo do conteúdo.
+  static const double floatingActionReserve = 92;
 }

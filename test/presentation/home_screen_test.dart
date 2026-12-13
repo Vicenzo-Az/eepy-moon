@@ -56,7 +56,6 @@ void main() {
     expect(find.text('Nenhuma noite registrada'), findsOneWidget);
     expect(find.text('—'), findsNWidgets(2));
     expect(find.text('Faltam 7 noites'), findsOneWidget);
-    expect(find.text('Registrar'), findsOneWidget);
   });
 
   testWidgets('com as noites de outubro mostra última noite, SRI e eficiência',
@@ -115,13 +114,6 @@ void main() {
   testWidgets('os cards de métrica têm o ícone de informação', (tester) async {
     await pumpHome(tester, nights: octoberFixture());
     expect(find.byIcon(Icons.info_outline_rounded), findsNWidgets(2));
-  });
-
-  testWidgets('"Registrar" abre a tela de registro', (tester) async {
-    await pumpHome(tester);
-    await tester.tap(find.text('Registrar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Dia em que acordou'), findsOneWidget);
   });
 
   testWidgets('tocar no gráfico leva para a aba Análises', (tester) async {

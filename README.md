@@ -157,4 +157,11 @@ Splash: `assets/icon/splash_bg.png` (1290x2796, céu estrelado gerado por script
 
 ### Céu estrelado em Flutter
 
-Como o Android 12+ ignora a imagem de fundo da splash nativa, o céu estrelado é uma tela em Flutter (`presentation/intro/starry_intro.dart`): estrelas que piscam (laço fechado, sem salto), a lua no centro e a frase da marca. `IntroGate` a mantém por no mínimo 1,6 s e até as configurações carregarem, depois troca para o app com fade. A cor de fundo é a mesma da splash nativa do Android 12+ (#080B20), então a passagem de uma para a outra não aparece. Com "remover animações" ligado, o céu fica parado e a troca é imediata.
+Como o Android 12+ ignora a imagem de fundo da splash nativa, o céu estrelado é uma tela em Flutter (`presentation/intro/starry_intro.dart`): estrelas que piscam (laço fechado, sem salto), e a lua no centro. `IntroGate` a mantém por no mínimo 1,6 s e até as configurações carregarem, depois troca para o app com fade. A cor de fundo é a mesma da splash nativa do Android 12+ (#080B20), então a passagem de uma para a outra não aparece. Com "remover animações" ligado, o céu fica parado e a troca é imediata.
+
+## Barra inferior
+
+- `AppBottomBar` (`presentation/shell/app_bottom_bar.dart`): barra compacta de 60dp, borda superior de 1px (`AppPalette.line`), dois destinos de cada lado e um vão central fixo de 76dp, para os ícones aproveitarem o resto da largura.
+- `RegisterFab` (`presentation/shell/register_fab.dart`): o "+" redondo (52dp) é fixo no centro da barra, 16dp acima da borda, em qualquer aba, então a barra nunca fica com vão. Na Home, uma forma da mesma cor nasce de dentro do "+" e sobe só na vertical (o topo vai antes da base, como uma gota); quando já saiu inteira da área da barra (30% da animação) começa a se espalhar até virar o botão "Registrar", na largura da página, 12dp acima do "+" (680ms, com um leve "espirro" na largura). Fora da Home é o inverso: primeiro recolhe na horizontal, ainda acima da barra, e só então desce para dentro do "+" (560ms). Um teste garante que o botão largo nunca cobre a barra, na ida e na volta. Nos destinos da barra, ondulação e hover ficam só no oval do ícone. Com "remover animações" a troca é instantânea. Leitor de tela: o "+" é "Novo registro" e o botão da Home é "Registrar".
+- O `AppShell` empilha, nesta ordem: conteúdo (termina onde a barra começa), barra e botão por cima. O rodapé da Home reserva `Sizes.floatingActionReserve` para o botão expandido não cobrir conteúdo.
+- O botão "Registrar" fixo no rodapé da Home foi removido (é o próprio botão flutuante).

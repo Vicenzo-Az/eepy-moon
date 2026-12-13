@@ -6,7 +6,6 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/theme/app_tokens.dart';
 import '../format.dart';
-import '../registro/registro_screen.dart';
 import '../widgets/app_card.dart';
 import '../widgets/moon_painter.dart';
 import '../widgets/quality_moon.dart';
@@ -52,7 +51,7 @@ class HomeScreen extends ConsumerWidget {
                         Space.s20,
                         Space.s28,
                         Space.s20,
-                        Space.s16,
+                        Space.s16 + Sizes.floatingActionReserve,
                       ),
                       children: [
                         Text('Eepy Moon', style: AppText.title),
@@ -68,31 +67,6 @@ class HomeScreen extends ConsumerWidget {
                           ),
                       ],
                     ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.s20,
-                Space.s8,
-                Space.s20,
-                Space.s20,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: Radii.r12,
-                    ),
-                  ),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const RegistroScreen(),
-                    ),
-                  ),
-                  child: Text('Registrar', style: AppText.value),
-                ),
-              ),
             ),
           ],
         ),
