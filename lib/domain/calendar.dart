@@ -8,9 +8,8 @@
 library;
 
 /// Meia-noite do dia de [d].
-DateTime dateOnly(DateTime d) => d.isUtc
-    ? DateTime.utc(d.year, d.month, d.day)
-    : DateTime(d.year, d.month, d.day);
+DateTime dateOnly(DateTime d) =>
+    d.isUtc ? DateTime.utc(d.year, d.month, d.day) : DateTime(d.year, d.month, d.day);
 
 /// Dia de calendário [days] dias depois (ou antes, se negativo) de [d], na
 /// hora cheia [hour]. Não é soma de 24h: respeita o calendário.

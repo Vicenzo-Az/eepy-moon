@@ -11,8 +11,8 @@ import '../../domain/errors.dart';
 import '../format.dart';
 import '../registro/registro_screen.dart';
 import '../widgets/app_card.dart';
-import '../widgets/moon_painter.dart';
 import '../widgets/quality_moon.dart';
+import '../widgets/moon_painter.dart';
 import 'history_model.dart';
 
 /// Histórico: noites do mês agrupadas por semana, com resumo do mês.
@@ -72,8 +72,7 @@ class _HistoricoScreenState extends ConsumerState<HistoricoScreen> {
               } on EntryNotFoundException {
                 messenger.showSnackBar(
                   const SnackBar(
-                    content:
-                        Text('Não deu para desfazer: registro não encontrado.'),
+                    content: Text('Não deu para desfazer: registro não encontrado.'),
                   ),
                 );
               }
@@ -105,13 +104,13 @@ class _HistoricoScreenState extends ConsumerState<HistoricoScreen> {
 
     final month = _month ?? _currentMonth;
     final today = clock.wallToday();
-    final isCurrentMonth =
-        month.year == today.year && month.month == today.month;
+    final isCurrentMonth = month.year == today.year && month.month == today.month;
 
     final ready = nights.valueOrNull != null &&
         naps.valueOrNull != null &&
         settings.valueOrNull != null;
-    final hasError = nights.hasError || naps.hasError || settings.hasError;
+    final hasError =
+        nights.hasError || naps.hasError || settings.hasError;
 
     MonthHistory? history;
     if (ready) {
@@ -152,9 +151,7 @@ class _HistoricoScreenState extends ConsumerState<HistoricoScreen> {
             else if (history.isEmpty)
               _EmptyMonth(month: month, onRegister: _register)
             else ...[
-              _MonthSummary(
-                  history: history,
-                  goalMinutes: settings.value!.sleepGoalMinutes),
+              _MonthSummary(history: history, goalMinutes: settings.value!.sleepGoalMinutes),
               for (final week in history.weeks) ...[
                 const SizedBox(height: Space.s20),
                 _WeekHeader(week: week),
@@ -180,8 +177,7 @@ class _HistoricoScreenState extends ConsumerState<HistoricoScreen> {
                       }),
                       onEdit: () => _edit(e),
                       onAskDelete: () => setState(() => _confirmingId = e.id),
-                      onCancelDelete: () =>
-                          setState(() => _confirmingId = null),
+                      onCancelDelete: () => setState(() => _confirmingId = null),
                       onConfirmDelete: () => _delete(e),
                     ),
                   ),
@@ -448,8 +444,7 @@ class _EntryCard extends StatelessWidget {
             ),
           ),
           AnimatedSize(
-            duration:
-                reduce ? Duration.zero : const Duration(milliseconds: 200),
+            duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
             alignment: Alignment.topCenter,
             child: expanded
                 ? Padding(
@@ -473,8 +468,7 @@ class _EntryCard extends StatelessWidget {
                           formatDuration(e.timeInBedMinutes),
                         ),
                         _Detail('Eficiência', formatPercent(e.efficiency)),
-                        if (q != null)
-                          _Detail('Qualidade', kQualityLabels[q - 1]),
+                        if (q != null) _Detail('Qualidade', kQualityLabels[q - 1]),
                         if (napMinutes > 0)
                           _Detail('Sonecas no dia', formatDuration(napMinutes)),
                         if (tagNames.isNotEmpty)
@@ -485,8 +479,8 @@ class _EntryCard extends StatelessWidget {
                         if (confirming) ...[
                           Text(
                             'Excluir este registro?',
-                            style:
-                                AppText.body.copyWith(color: AppPalette.danger),
+                            style: AppText.body
+                                .copyWith(color: AppPalette.danger),
                           ),
                           const SizedBox(height: Space.s8),
                           Row(

@@ -188,3 +188,8 @@ O `AppShell` usa `extendBody` + um `bottomNavigationBar` invisível com a altura
 ### Ordem das etiquetas
 Cada etiqueta tem `position` (schema v3), por família. No gerenciador (lápis do Registro e Ajustes) a pessoa arrasta pela alça (ou usa as ações de acessibilidade "Mover para cima/baixo"); `reorderTags` grava o índice de cada id. Etiqueta nova entra no fim da família; trocar de família manda para o fim da nova. A migração v2 → v3 numera as existentes em ordem alfabética. O Registro segue essa ordem (não mais o uso), então as 6 primeiras ficam visíveis e o resto em "Mais".
 Depois de atualizar: `dart run build_runner build --delete-conflicting-outputs`.
+
+### Análise por etiqueta e destaque na Home
+- `TagInsights` (`domain/services/tag_insights.dart`) compara, para cada etiqueta ativa, as médias das noites **com** e **sem** ela: tempo de sono, eficiência e qualidade percebida. Só compara com no mínimo 5 noites de cada lado (qualidade: 5 noites avaliadas de cada lado). Usa todo o histórico.
+- Análises: cartão "Etiquetas e sono" no fim da tela, com com/sem/diferença e, abaixo, as etiquetas que ainda não têm noites suficientes. Etiquetas de "durante a noite" mostram o aviso de que são efeito, não causa.
+- Home: um cartão discreto só quando uma etiqueta de "antes de dormir" tem padrão forte: 7 noites de cada lado e diferença de pelo menos 30 min de sono, 5 pontos de eficiência ou 0,7 de qualidade. Toque abre as Análises. O texto sempre diz "em média" e "padrão, não prova de causa".

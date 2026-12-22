@@ -25,8 +25,7 @@ class ConfiguracoesScreen extends ConsumerWidget {
     AppSettings current,
     AppSettings Function(AppSettings s) change,
   ) {
-    final next =
-        change(current).copyWith(updatedAt: ref.read(clockProvider).now());
+    final next = change(current).copyWith(updatedAt: ref.read(clockProvider).now());
     return ref.read(settingsRepositoryProvider).save(next);
   }
 
@@ -118,8 +117,8 @@ class ConfiguracoesScreen extends ConsumerWidget {
                         for (final d in AppSettings.allowedSriWindows)
                           '$d dias',
                       ],
-                      selectedIndex: AppSettings.allowedSriWindows
-                          .indexOf(s.sriWindowDays),
+                      selectedIndex:
+                          AppSettings.allowedSriWindows.indexOf(s.sriWindowDays),
                       onChanged: (i) => _update(
                         ref,
                         s,
@@ -372,8 +371,7 @@ class _GoalStepper extends StatelessWidget {
         _StepButton(
           icon: Icons.remove_rounded,
           tooltip: 'Diminuir meta',
-          onPressed:
-              canDown ? () => onChanged(minutes - kGoalStepMinutes) : null,
+          onPressed: canDown ? () => onChanged(minutes - kGoalStepMinutes) : null,
         ),
         Expanded(
           child: Column(
@@ -465,8 +463,7 @@ class _ReminderRow extends StatelessWidget {
         ),
         if (enabled) ...[
           const SizedBox(height: Space.s8),
-          TimeField(
-              label: 'Horário · $title', minutes: minutes, onChanged: onTime),
+          TimeField(label: 'Horário · $title', minutes: minutes, onChanged: onTime),
         ],
       ],
     );

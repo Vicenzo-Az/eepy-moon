@@ -1,6 +1,6 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:eepy_moon/domain/entities/sleep_entry.dart';
 import 'package:eepy_moon/domain/errors.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fixtures.dart';
 
@@ -107,8 +107,7 @@ void main() {
       expect(deleted.qualityRating, 4);
       expect(e.isDeleted, isFalse);
 
-      final restored =
-          deleted.withDeleted(false, at.add(const Duration(minutes: 1)));
+      final restored = deleted.withDeleted(false, at.add(const Duration(minutes: 1)));
       expect(restored.isDeleted, isFalse);
     });
   });

@@ -6,11 +6,13 @@ import '../../app/providers.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../domain/services/tag_insights.dart';
 import '../format.dart';
 import '../widgets/app_card.dart';
 import '../widgets/moon_painter.dart';
 import '../widgets/quality_moon.dart';
 import 'home_summary.dart';
+import 'tag_insight_card.dart';
 import 'week_chart.dart';
 
 /// Tela inicial: última noite, SRI, Eficiência e os últimos 7 dias.
@@ -62,6 +64,9 @@ class HomeScreen extends ConsumerWidget {
                         else
                           _Content(
                             summary: summary,
+                            insight: TagInsights.highlight(
+                              ref.watch(tagEffectsProvider),
+                            ),
                             onOpenAnalysis: () => ref
                                 .read(shellTabProvider.notifier)
                                 .state = kTabAnalysis,
@@ -95,9 +100,14 @@ class _Wordmark extends StatelessWidget {
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.summary, required this.onOpenAnalysis});
+  const _Content({
+    required this.summary,
+    required this.onOpenAnalysis,
+    this.insight,
+  });
 
   final HomeSummary summary;
+  final TagEffect? insight;
   final VoidCallback onOpenAnalysis;
 
   @override
@@ -120,6 +130,10 @@ class _Content extends StatelessWidget {
         ),
         const SizedBox(height: Space.s12),
         _WeekCard(summary: summary, onOpenAnalysis: onOpenAnalysis),
+        if (insight != null) ...[
+          const SizedBox(height: Space.s12),
+          TagInsightCard(effect: insight!, onTap: onOpenAnalysis),
+        ],
       ],
     );
   }

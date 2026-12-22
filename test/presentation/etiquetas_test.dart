@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:eepy_moon/app/providers.dart';
 import 'package:eepy_moon/data/memory/in_memory_repositories.dart';
 import 'package:eepy_moon/domain/entities/tag.dart';
@@ -24,12 +26,13 @@ Tag _tag(
 Future<InMemorySleepRepository> pumpManager(
   WidgetTester tester, {
   List<Tag> extra = const [],
+  InMemorySleepRepository? repo,
 }) async {
   tester.view.physicalSize = const Size(1080, 6000);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
-  final repo = InMemorySleepRepository();
+  repo ??= InMemorySleepRepository();
   await repo.saveTag(_tag('cafe', 'café', TagKind.beforeSleep, 0));
   await repo.saveTag(_tag('treino', 'treino', TagKind.beforeSleep, 1));
   await repo.saveTag(_tag('barulho', 'barulho', TagKind.duringNight));
@@ -147,6 +150,36 @@ void main() {
     expect(nextTagPosition(const [], TagKind.beforeSleep), 0);
   });
 
+  testWidgets('a lista já mostra a nova ordem enquanto a gravação não chega',
+      (tester) async {
+    final gate = Completer<void>();
+    final repo = _SlowReorderRepository(gate.future);
+    await pumpManager(
+      tester,
+      repo: repo,
+      extra: [_tag('leitura', 'leitura', TagKind.beforeSleep, 2)],
+    );
+
+    final handle = find.byKey(const ValueKey('tag-drag-leitura'));
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.moveBy(const Offset(0, -150));
+    await tester.pump();
+    await gesture.moveBy(const Offset(0, -150));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    // Banco ainda não respondeu, mas a tela não pode voltar à ordem antiga.
+    double top(String id) =>
+        tester.getTopLeft(find.byKey(ValueKey('tag-row-$id'))).dy;
+    expect(top('leitura'), lessThan(top('cafe')));
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(top('leitura'), lessThan(top('cafe')));
+  });
+
   testWidgets('arrastar pela alça reordena e grava a posição', (tester) async {
     final repo = await pumpManager(tester, extra: [
       _tag('leitura', 'leitura', TagKind.beforeSleep, 2),
@@ -219,4 +252,17 @@ void main() {
       expect(find.text('tag7'), findsNothing);
     });
   });
+}
+
+/// Repositório cuja gravação da ordem só termina quando o teste libera.
+class _SlowReorderRepository extends InMemorySleepRepository {
+  _SlowReorderRepository(this._gate);
+
+  final Future<void> _gate;
+
+  @override
+  Future<void> reorderTags(List<String> orderedIds, DateTime at) async {
+    await _gate;
+    return super.reorderTags(orderedIds, at);
+  }
 }

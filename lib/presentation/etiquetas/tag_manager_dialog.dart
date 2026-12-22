@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +18,7 @@ Future<void> showTagManager(BuildContext context) => showDialog<void>(
       builder: (_) => const TagManagerDialog(),
     );
 
-class TagManagerDialog extends ConsumerWidget {
+class TagManagerDialog extends ConsumerStatefulWidget {
   const TagManagerDialog({super.key});
 
   static String usageLabel(int nights) => switch (nights) {
@@ -27,7 +28,34 @@ class TagManagerDialog extends ConsumerWidget {
       };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TagManagerDialog> createState() => _TagManagerDialogState();
+}
+
+class _TagManagerDialogState extends ConsumerState<TagManagerDialog> {
+  /// Ordem recém-escolhida, até o banco confirmar. Sem isso a lista volta por
+  /// um instante à ordem antiga (e mostra o nome anterior em cada posição)
+  /// enquanto a gravação não chega pelo stream.
+  final Map<TagKind, List<String>> _pending = {};
+
+  List<Tag> _ordered(TagKind kind, List<Tag> all) {
+    final base = [for (final t in all) if (t.kind == kind) t];
+    final pending = _pending[kind];
+    if (pending == null) return base;
+    final baseIds = [for (final t in base) t.id];
+    if (listEquals(baseIds, pending)) {
+      _pending.remove(kind); // o banco já confirmou
+      return base;
+    }
+    final byId = {for (final t in base) t.id: t};
+    return [
+      for (final id in pending)
+        if (byId.containsKey(id)) byId[id]!,
+      ...base.where((t) => !pending.contains(t.id)),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tags = ref.watch(tagsProvider).valueOrNull ?? const <Tag>[];
     final usage = ref.watch(tagUsageProvider);
     final height = MediaQuery.sizeOf(context).height;
@@ -81,10 +109,7 @@ class TagManagerDialog extends ConsumerWidget {
                 children: [
                   for (final kind in TagKind.values) ...[
                     _GroupHeader(kind),
-                    ..._rows(context, ref, [
-                      for (final t in tags)
-                        if (t.kind == kind) t,
-                    ], usage),
+                    ..._rows(context, ref, _ordered(kind, tags), usage),
                   ],
                 ],
               ),
@@ -120,12 +145,19 @@ class TagManagerDialog extends ConsumerWidget {
         ),
       ];
     }
-    Future<void> move(int from, int to) => ref
-        .read(sleepRepositoryProvider)
-        .reorderTags(
-          reorderedIds(tags, from, to),
-          ref.read(clockProvider).now(),
-        );
+    final kind = tags.first.kind;
+    Future<void> move(int from, int to) async {
+      final ids = reorderedIds(tags, from, to);
+      setState(() => _pending[kind] = ids);
+      try {
+        await ref
+            .read(sleepRepositoryProvider)
+            .reorderTags(ids, ref.read(clockProvider).now());
+      } catch (_) {
+        if (mounted) setState(() => _pending.remove(kind));
+        rethrow;
+      }
+    }
 
     return [
       ReorderableListView(
@@ -189,7 +221,7 @@ class TagManagerDialog extends ConsumerWidget {
                 children: [
                   Text(t.name, style: AppText.body),
                   Text(
-                    usageLabel(usage[t.id] ?? 0),
+                    TagManagerDialog.usageLabel(usage[t.id] ?? 0),
                     style: AppText.caption.copyWith(color: AppPalette.muted),
                   ),
                 ],

@@ -10,6 +10,7 @@ import '../domain/entities/tag.dart';
 import '../domain/reminders/reminder_scheduler.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/sleep_repository.dart';
+import '../domain/services/tag_insights.dart';
 
 /// Repositórios: o `main` (ou o teste) sobrescreve no ProviderScope.
 final sleepRepositoryProvider = Provider<SleepRepository>(
@@ -55,6 +56,13 @@ final tagUsageProvider = Provider<Map<String, int>>((ref) {
     }
   }
   return usage;
+});
+
+/// Noites com × sem cada etiqueta (ver [TagInsights]).
+final tagEffectsProvider = Provider<List<TagEffect>>((ref) {
+  final tags = ref.watch(tagsProvider).valueOrNull ?? const <Tag>[];
+  final nights = ref.watch(nightsProvider).valueOrNull ?? const <SleepEntry>[];
+  return TagInsights.compute(tags, nights);
 });
 
 final napsProvider = StreamProvider<List<NapEntry>>(
