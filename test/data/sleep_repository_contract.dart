@@ -253,13 +253,29 @@ void sleepRepositoryContract(String name, RepoFactory make) {
       Tag tag(String id, String name) =>
           Tag(id: id, name: name, updatedAt: _at);
 
-      test('lista ordenada por nome e sem as apagadas', () async {
+      test('lista ordenada por posição (empate por nome) e sem as apagadas', () async {
         await repo.saveTag(tag('2', 'treino'));
         await repo.saveTag(tag('1', 'café'));
         await repo.saveTag(tag('3', 'estresse'));
         await repo.deleteTag('3', _at);
 
         expect((await repo.tags()).map((t) => t.name), ['café', 'treino']);
+      });
+
+      test('reorderTags grava a ordem e a lista a respeita', () async {
+        await repo.saveTag(tag('1', 'café'));
+        await repo.saveTag(tag('2', 'treino'));
+        await repo.saveTag(tag('3', 'estresse'));
+
+        await repo.reorderTags(['3', '1', '2', 'inexistente'], _at);
+
+        expect((await repo.tags()).map((t) => t.id), ['3', '1', '2']);
+        expect((await repo.tags()).map((t) => t.position), [0, 1, 2]);
+      });
+
+      test('a posição sobrevive a regravar a etiqueta', () async {
+        await repo.saveTag(Tag(id: '1', name: 'café', position: 7, updatedAt: _at));
+        expect((await repo.tags()).single.position, 7);
       });
 
       test('noite guarda e devolve suas etiquetas', () async {
@@ -287,6 +303,37 @@ void sleepRepositoryContract(String name, RepoFactory make) {
         await repo.deleteTag('1', _at);
 
         expect((await repo.nightOn(_day(9)))!.tagIds, ['2']);
+      });
+
+      test('a família da etiqueta é gravada e devolvida', () async {
+        await repo.saveTag(tag('1', 'café'));
+        await repo.saveTag(Tag(
+          id: '2',
+          name: 'barulho',
+          kind: TagKind.duringNight,
+          updatedAt: _at,
+        ));
+        final byName = {for (final t in await repo.tags()) t.name: t.kind};
+        expect(byName, {
+          'café': TagKind.beforeSleep,
+          'barulho': TagKind.duringNight,
+        });
+      });
+
+      test('renomear e trocar de família mantém as noites marcadas', () async {
+        final t = tag('1', 'café');
+        await repo.saveTag(t);
+        await repo.saveNight(_withTags(night(9, '23:00', '07:00'), ['1']));
+
+        await repo.saveTag(t.edited(
+          name: 'cafeína',
+          kind: TagKind.duringNight,
+          at: _at.add(const Duration(minutes: 1)),
+        ));
+
+        final got = (await repo.tags()).single;
+        expect((got.name, got.kind), ('cafeína', TagKind.duringNight));
+        expect((await repo.nightOn(_day(9)))!.tagIds, ['1']);
       });
 
       test('id de etiqueta que não existe é ignorado na leitura', () async {

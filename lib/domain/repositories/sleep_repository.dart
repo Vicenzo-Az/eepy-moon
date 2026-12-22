@@ -65,6 +65,10 @@ abstract class SleepRepository {
 
   Future<void> saveTag(Tag tag);
 
+  /// Grava a ordem: cada id recebe como posição o seu índice em [orderedIds].
+  /// Ids desconhecidos são ignorados.
+  Future<void> reorderTags(List<String> orderedIds, DateTime at);
+
   /// Apaga a etiqueta. As noites deixam de listá-la em `tagIds`.
   Future<void> deleteTag(String id, DateTime at);
 }

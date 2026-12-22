@@ -45,6 +45,18 @@ final nightsProvider = StreamProvider<List<SleepEntry>>(
   (ref) => ref.watch(sleepRepositoryProvider).watchNights(),
 );
 
+/// Em quantas noites ativas cada etiqueta foi usada (id → contagem).
+final tagUsageProvider = Provider<Map<String, int>>((ref) {
+  final nights = ref.watch(nightsProvider).valueOrNull ?? const [];
+  final usage = <String, int>{};
+  for (final n in nights) {
+    for (final id in n.tagIds) {
+      usage[id] = (usage[id] ?? 0) + 1;
+    }
+  }
+  return usage;
+});
+
 final napsProvider = StreamProvider<List<NapEntry>>(
   (ref) => ref.watch(sleepRepositoryProvider).watchNaps(),
 );

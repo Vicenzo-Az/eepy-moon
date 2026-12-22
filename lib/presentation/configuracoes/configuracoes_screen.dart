@@ -6,6 +6,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../domain/entities/app_settings.dart';
+import '../etiquetas/tag_manager_dialog.dart';
 import '../format.dart';
 import '../widgets/app_card.dart';
 import '../widgets/pickers.dart';
@@ -128,6 +129,38 @@ class ConfiguracoesScreen extends ConsumerWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: Space.s20),
+              const _SectionLabel('Etiquetas'),
+              AppCard(
+                child: InkWell(
+                  borderRadius: Radii.r12,
+                  onTap: () => showTagManager(context),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: Sizes.minTap),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Gerenciar etiquetas', style: AppText.body),
+                              Text(
+                                'Criar, renomear, trocar de grupo ou apagar.',
+                                style: AppText.caption
+                                    .copyWith(color: AppPalette.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppPalette.muted,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: Space.s20),
@@ -352,7 +385,7 @@ class _GoalStepper extends StatelessWidget {
               ),
               const SizedBox(height: Space.s4),
               Text(
-                'por noite · de $kGoalStepMinutes em $kGoalStepMinutes min',
+                'por noite',
                 textAlign: TextAlign.center,
                 style: AppText.caption.copyWith(color: AppPalette.muted),
               ),

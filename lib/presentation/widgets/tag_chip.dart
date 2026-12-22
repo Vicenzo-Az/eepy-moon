@@ -52,7 +52,14 @@ class TagChip extends StatelessWidget {
                   Icon(leading, size: 16, color: fg),
                   const SizedBox(width: Space.s4),
                 ],
-                Text(label, style: AppText.caption.copyWith(color: fg)),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(color: fg),
+                  ),
+                ),
               ],
             ),
           ),

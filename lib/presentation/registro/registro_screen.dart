@@ -13,7 +13,9 @@ import '../widgets/app_card.dart';
 import '../widgets/moon_rating.dart';
 import '../widgets/pickers.dart';
 import '../widgets/segmented_tabs.dart';
-import '../widgets/tag_chip.dart';
+import '../etiquetas/tag_actions.dart';
+import '../etiquetas/tag_manager_dialog.dart';
+import '../etiquetas/tag_picker.dart';
 import 'registro_form.dart';
 
 enum RegistroTab { sono, soneca }
@@ -145,28 +147,12 @@ class _RegistroScreenState extends ConsumerState<RegistroScreen> {
     }
   }
 
-  Future<void> _createTag(List<Tag> existing) async {
-    final name = await showDialog<String>(
-      context: context,
-      builder: (_) => const _NewTagDialog(),
-    );
-    if (name == null || !mounted) return;
-
-    final lower = name.toLowerCase();
-    final same = existing.where((t) => t.name.toLowerCase() == lower);
-    final String id;
-    if (same.isNotEmpty) {
-      id = same.first.id;
-    } else {
-      final tag = Tag(
-        id: ref.read(idGeneratorProvider)(),
-        name: name,
-        updatedAt: ref.read(clockProvider).now(),
-      );
-      await ref.read(sleepRepositoryProvider).saveTag(tag);
-      id = tag.id;
+  /// "+ Nova" de um grupo: cria na família do grupo e já marca na noite.
+  Future<void> _createTag(TagKind kind) async {
+    final tag = await createTagFlow(context, ref, kind: kind);
+    if (tag != null && mounted) {
+      _setSleep(_sleep.withTag(tag.id, selected: true));
     }
-    if (mounted) _setSleep(_sleep.withTag(id, selected: true));
   }
 
   @override
@@ -334,37 +320,14 @@ class _RegistroScreenState extends ConsumerState<RegistroScreen> {
   }
 
   Widget _tagsSection(List<Tag> tags) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Etiquetas (opcional)',
-          style: AppText.caption.copyWith(color: AppPalette.muted),
-        ),
-        const SizedBox(height: Space.s8),
-        Wrap(
-          spacing: Space.s8,
-          children: [
-            for (final t in tags)
-              TagChip(
-                label: t.name,
-                selected: _sleep.tagIds.contains(t.id),
-                onTap: () => _setSleep(
-                  _sleep.withTag(
-                    t.id,
-                    selected: !_sleep.tagIds.contains(t.id),
-                  ),
-                ),
-              ),
-            TagChip(
-              label: 'Nova',
-              leading: Icons.add,
-              selected: false,
-              onTap: () => _createTag(tags),
-            ),
-          ],
-        ),
-      ],
+    return TagPicker(
+      tags: tags,
+      selected: _sleep.tagIds,
+      onToggle: (t) => _setSleep(
+        _sleep.withTag(t.id, selected: !_sleep.tagIds.contains(t.id)),
+      ),
+      onCreate: _createTag,
+      onManage: () => showTagManager(context),
     );
   }
 
@@ -479,52 +442,6 @@ class _SaveButton extends StatelessWidget {
         onPressed: saving ? null : onPressed,
         child: Text(saving ? 'Salvando…' : 'Salvar', style: AppText.value),
       ),
-    );
-  }
-}
-
-class _NewTagDialog extends StatefulWidget {
-  const _NewTagDialog();
-
-  @override
-  State<_NewTagDialog> createState() => _NewTagDialogState();
-}
-
-class _NewTagDialogState extends State<_NewTagDialog> {
-  final TextEditingController _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final name = _controller.text.trim();
-    return AlertDialog(
-      title: const Text('Nova etiqueta'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        maxLength: Tag.maxNameLength,
-        textCapitalization: TextCapitalization.none,
-        decoration: const InputDecoration(labelText: 'Nome'),
-        onChanged: (_) => setState(() {}),
-        onSubmitted: (_) {
-          if (name.isNotEmpty) Navigator.pop(context, name);
-        },
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
-        ),
-        TextButton(
-          onPressed: name.isEmpty ? null : () => Navigator.pop(context, name),
-          child: const Text('Adicionar'),
-        ),
-      ],
     );
   }
 }

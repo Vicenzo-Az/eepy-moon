@@ -21,6 +21,7 @@ SleepEntry night(
   int sol = 0,
   int? quality,
   String? id,
+  List<String> tags = const [],
   bool isDeleted = false,
 }) {
   final bedMinutes = _minutes(bed);
@@ -35,6 +36,7 @@ SleepEntry night(
     wakeTime: wakeDate.add(Duration(minutes: wakeMinutes)),
     updatedAt: _stamp,
     qualityRating: quality,
+    tagIds: tags,
     isDeleted: isDeleted,
   );
 }

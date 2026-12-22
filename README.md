@@ -165,3 +165,26 @@ Como o Android 12+ ignora a imagem de fundo da splash nativa, o céu estrelado �
 - `RegisterFab` (`presentation/shell/register_fab.dart`): o "+" redondo (52dp) é fixo no centro da barra, 16dp acima da borda, em qualquer aba, então a barra nunca fica com vão. Na Home, uma forma da mesma cor nasce de dentro do "+" e sobe só na vertical (o topo vai antes da base, como uma gota); quando já saiu inteira da área da barra (30% da animação) começa a se espalhar até virar o botão "Registrar", na largura da página, 12dp acima do "+" (680ms, com um leve "espirro" na largura). Fora da Home é o inverso: primeiro recolhe na horizontal, ainda acima da barra, e só então desce para dentro do "+" (560ms). Um teste garante que o botão largo nunca cobre a barra, na ida e na volta. Nos destinos da barra, ondulação e hover ficam só no oval do ícone. Com "remover animações" a troca é instantânea. Leitor de tela: o "+" é "Novo registro" e o botão da Home é "Registrar".
 - O `AppShell` empilha, nesta ordem: conteúdo (termina onde a barra começa), barra e botão por cima. O rodapé da Home reserva `Sizes.floatingActionReserve` para o botão expandido não cobrir conteúdo.
 - O botão "Registrar" fixo no rodapé da Home foi removido (é o próprio botão flutuante).
+
+## Logotipo
+
+`assets/brand/eepy_moon_wordmark.svg`: vetorização da tipografia "Eepy Moon" (traçada a partir da imagem, com o gradiente lavanda aplicado como preenchimento; a estrela do "o" é um furo, então o fundo aparece). Usado no topo da Home via `flutter_svg` (altura 40dp, rótulo de acessibilidade "Eepy Moon").
+
+## Etiquetas
+
+- Duas famílias (`TagKind`): **antes de dormir** (o que se fez antes de deitar: café, treino, tela) e **durante a noite** (barulho, calor, acordei no meio). Separar causa de efeito é o que torna a análise por etiqueta honesta.
+- Schema v2: coluna `kind` em `tags` (padrão `before`; as etiquetas que já existiam ficam em "antes de dormir"). A migração também cria as padrão da noite (barulho, calor, acordei no meio). **Depois de baixar esta versão, regenere o Drift:** `dart run build_runner build --delete-conflicting-outputs`.
+- Gerenciar: lápis no cartão de etiquetas do Registro e "Gerenciar etiquetas" em Ajustes abrem o mesmo diálogo (`TagManagerDialog`): lista por família com "em N noites", editar (nome e família), apagar (confirmação com a contagem) e "Nova etiqueta". Nome repetido é recusado sem diferenciar maiúsculas. Renomear ou trocar de família não mexe nas noites já marcadas.
+- Registro (`TagPicker`): dois grupos, na ordem escolhida pela pessoa, check nas marcadas, contador "N marcadas" por grupo, e "+ Nova" em cada grupo já cria na família certa e marca na noite.
+- Fluxos de criar/editar/apagar ficam em `presentation/etiquetas/tag_actions.dart`, usados pelo gerenciador e pelo Registro.
+- Próximo: análise por etiqueta em Análises (noites com × sem, com tamanho da amostra) e o insight da Home.
+
+### Etiquetas: lista recolhida
+No Registro, cada família mostra as 6 primeiras na ordem escolhida (mais as marcadas, sempre visíveis) e um chip "Mais N" / "Ver menos".
+
+### Aviso de "Noite registrada"
+O `AppShell` usa `extendBody` + um `bottomNavigationBar` invisível com a altura da barra (e do botão "Registrar" na Home), para que SnackBars apareçam acima da barra e não por cima dela.
+
+### Ordem das etiquetas
+Cada etiqueta tem `position` (schema v3), por família. No gerenciador (lápis do Registro e Ajustes) a pessoa arrasta pela alça (ou usa as ações de acessibilidade "Mover para cima/baixo"); `reorderTags` grava o índice de cada id. Etiqueta nova entra no fim da família; trocar de família manda para o fim da nova. A migração v2 → v3 numera as existentes em ordem alfabética. O Registro segue essa ordem (não mais o uso), então as 6 primeiras ficam visíveis e o resto em "Mais".
+Depois de atualizar: `dart run build_runner build --delete-conflicting-outputs`.

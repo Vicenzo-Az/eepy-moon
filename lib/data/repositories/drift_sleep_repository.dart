@@ -46,6 +46,8 @@ class DriftSleepRepository implements SleepRepository {
   Tag _toTag(TagRow r) => Tag(
         id: r.id,
         name: r.name,
+        kind: TagKind.fromDb(r.kind),
+        position: r.position,
         updatedAt: r.updatedAt.toUtc(),
         isDeleted: r.isDeleted,
       );
@@ -258,7 +260,10 @@ class DriftSleepRepository implements SleepRepository {
   SimpleSelectStatement<$TagsTable, TagRow> _tagsQuery() {
     return _db.select(_db.tags)
       ..where((t) => t.isDeleted.equals(false))
-      ..orderBy([(t) => OrderingTerm.asc(t.name)]);
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.position),
+        (t) => OrderingTerm.asc(t.name),
+      ]);
   }
 
   @override
@@ -275,10 +280,27 @@ class DriftSleepRepository implements SleepRepository {
           TagsCompanion(
             id: Value(tag.id),
             name: Value(tag.name),
+            kind: Value(tag.kind.dbValue),
+            position: Value(tag.position),
             updatedAt: Value(_writeInstant(tag.updatedAt)),
             isDeleted: Value(tag.isDeleted),
           ),
         );
+  }
+
+  @override
+  Future<void> reorderTags(List<String> orderedIds, DateTime at) async {
+    await _db.transaction(() async {
+      for (var i = 0; i < orderedIds.length; i++) {
+        await (_db.update(_db.tags)..where((t) => t.id.equals(orderedIds[i])))
+            .write(
+          TagsCompanion(
+            position: Value(i),
+            updatedAt: Value(_writeInstant(at)),
+          ),
+        );
+      }
+    });
   }
 
   @override

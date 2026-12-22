@@ -77,4 +77,41 @@ void main() {
       expect(w, DateTime.utc(2026, 10, 9, 7, 12));
     });
   });
+
+  group('Tag: família e nome', () {
+    final at = DateTime.utc(2026, 1, 1);
+
+    test('a família padrão é "antes de dormir"', () {
+      expect(Tag(id: '1', name: 'café', updatedAt: at).kind,
+          TagKind.beforeSleep);
+    });
+
+    test('edited troca nome e família e mantém o id', () {
+      final t = Tag(id: '1', name: 'café', updatedAt: at);
+      final e = t.edited(
+        name: 'barulho',
+        kind: TagKind.duringNight,
+        at: at.add(const Duration(hours: 1)),
+      );
+      expect((e.id, e.name, e.kind), ('1', 'barulho', TagKind.duringNight));
+      expect(e.updatedAt, at.add(const Duration(hours: 1)));
+    });
+
+    test('fromDb lê o valor gravado; desconhecido cai em "antes"', () {
+      expect(TagKind.fromDb('during'), TagKind.duringNight);
+      expect(TagKind.fromDb('before'), TagKind.beforeSleep);
+      expect(TagKind.fromDb('??'), TagKind.beforeSleep);
+    });
+
+    test('tagNameError: vazio, longo e repetido (sem diferenciar maiúsculas)',
+        () {
+      final cafe = Tag(id: '1', name: 'Café', updatedAt: at);
+      expect(tagNameError('   ', [cafe]), isNotNull);
+      expect(tagNameError('x' * 31, [cafe]), isNotNull);
+      expect(tagNameError('café', [cafe]), contains('Já existe'));
+      expect(tagNameError('treino', [cafe]), isNull);
+      // Editando a própria etiqueta, o mesmo nome não é conflito.
+      expect(tagNameError('café', [cafe], ignoreId: '1'), isNull);
+    });
+  });
 }

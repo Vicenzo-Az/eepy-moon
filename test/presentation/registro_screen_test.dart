@@ -105,8 +105,9 @@ void main() {
     testWidgets('nova etiqueta é criada e já vem marcada', (tester) async {
       final repo = await pumpRegistro(tester, initialSleep: _filled());
 
-      await tester.ensureVisible(find.text('Nova'));
-      await tester.tap(find.text('Nova'));
+      final newBefore = find.byKey(const ValueKey('tag-new-before'));
+      await tester.ensureVisible(newBefore);
+      await tester.tap(newBefore);
       await tester.pumpAndSettle();
       expect(find.text('Nova etiqueta'), findsOneWidget);
 
@@ -117,9 +118,47 @@ void main() {
 
       final tags = await repo.tags();
       expect(tags.map((t) => t.name), ['leitura']);
+      expect(tags.single.kind, TagKind.beforeSleep);
 
       await _tapSave(tester);
       expect((await repo.nightOn(_day))!.tagIds, [tags.single.id]);
+    });
+
+    testWidgets('"+ Nova" do grupo da noite cria na família "durante a noite"',
+        (tester) async {
+      final repo = await pumpRegistro(tester, initialSleep: _filled());
+
+      final newDuring = find.byKey(const ValueKey('tag-new-during'));
+      await tester.ensureVisible(newDuring);
+      await tester.tap(newDuring);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'barulho');
+      await tester.pump();
+      await tester.tap(find.text('Adicionar'));
+      await tester.pumpAndSettle();
+
+      final tag = (await repo.tags()).single;
+      expect(tag.kind, TagKind.duringNight);
+    });
+
+    testWidgets('as etiquetas aparecem agrupadas e o lápis abre o gerenciador',
+        (tester) async {
+      await pumpRegistro(
+        tester,
+        initialSleep: _filled(),
+        repo: await _repoWithTag(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('ANTES DE DORMIR'), findsOneWidget);
+      expect(find.text('DURANTE A NOITE'), findsOneWidget);
+
+      final pencil = find.byTooltip('Editar etiquetas');
+      await tester.ensureVisible(pencil);
+      await tester.tap(pencil);
+      await tester.pumpAndSettle();
+      expect(find.text('Etiquetas'), findsOneWidget); // título do gerenciador
+      expect(find.byKey(const ValueKey('tag-edit-t1')), findsOneWidget);
     });
   });
 

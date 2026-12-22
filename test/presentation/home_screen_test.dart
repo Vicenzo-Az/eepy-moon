@@ -6,6 +6,7 @@ import 'package:eepy_moon/presentation/home/week_chart.dart';
 import 'package:eepy_moon/domain/services/sleep_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fixtures.dart';
@@ -138,5 +139,12 @@ void main() {
     expect(chart.semanticsLabel, contains('dom 11 out: 7h 17min'));
     expect(chart.semanticsLabel, contains('seg 12 out: sem registro'));
     expect(chart.semanticsLabel, contains('Meta 7h 00min'));
+  });
+
+  testWidgets('o título da Home é o logotipo vetorial, não texto',
+      (tester) async {
+    await pumpHome(tester);
+    expect(find.byType(SvgPicture), findsOneWidget);
+    expect(find.text('Eepy Moon'), findsNothing);
   });
 }

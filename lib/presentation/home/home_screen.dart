@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/app_palette.dart';
@@ -54,7 +55,7 @@ class HomeScreen extends ConsumerWidget {
                         Space.s16 + Sizes.floatingActionReserve,
                       ),
                       children: [
-                        Text('Eepy Moon', style: AppText.title),
+                        const _Wordmark(),
                         const SizedBox(height: Space.s20),
                         if (summary == null)
                           const _Skeleton()
@@ -70,6 +71,24 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Logotipo "Eepy Moon" (vetor) no lugar do título em texto.
+class _Wordmark extends StatelessWidget {
+  const _Wordmark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SvgPicture.asset(
+        'assets/brand/eepy_moon_wordmark.svg',
+        height: 40,
+        semanticsLabel: 'Eepy Moon',
+        placeholderBuilder: (_) => const SizedBox(height: 40),
       ),
     );
   }

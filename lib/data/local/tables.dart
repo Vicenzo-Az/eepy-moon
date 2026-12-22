@@ -49,8 +49,14 @@ class NapEntries extends Table {
 class Tags extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
+
+  /// 'before' (antes de dormir) ou 'during' (durante a noite).
+  TextColumn get kind => text().withDefault(const Constant('before'))();
   DateTimeColumn get updatedAt => dateTime()();
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+
+  /// Ordem escolhida pela pessoa dentro da família (menor = primeiro).
+  IntColumn get position => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};

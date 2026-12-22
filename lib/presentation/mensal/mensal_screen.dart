@@ -249,11 +249,13 @@ class _MensalScreenState extends ConsumerState<MensalScreen> {
               slider: true,
               label: 'Sono de ${formatMonthYear(a.month)}',
               value: _readoutText(dayA),
-              increasedValue:
-                  selected + 1 < a.length ? _readoutText(a.days[selected + 1]) : null,
+              increasedValue: selected + 1 < a.length
+                  ? _readoutText(a.days[selected + 1])
+                  : null,
               decreasedValue:
                   selected > 0 ? _readoutText(a.days[selected - 1]) : null,
-              onIncrease: selected + 1 < a.length ? () => select(selected + 1) : null,
+              onIncrease:
+                  selected + 1 < a.length ? () => select(selected + 1) : null,
               onDecrease: selected > 0 ? () => select(selected - 1) : null,
               excludeSemantics: true,
               child: MonthBarChart(
@@ -347,7 +349,8 @@ class _MonthChip extends StatelessWidget {
                   Container(
                     width: 10,
                     height: 10,
-                    decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+                    decoration:
+                        BoxDecoration(color: dot, shape: BoxShape.circle),
                   ),
                   const SizedBox(width: Space.s12),
                   Expanded(
@@ -368,8 +371,8 @@ class _MonthChip extends StatelessWidget {
                           n,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.caption
-                              .copyWith(color: AppPalette.muted),
+                          style:
+                              AppText.caption.copyWith(color: AppPalette.muted),
                         ),
                       ],
                     ),
@@ -424,10 +427,12 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<AppPalette>()!;
-    const box = BoxConstraints.tightFor(width: Sizes.minTap, height: Sizes.minTap);
+    const box =
+        BoxConstraints.tightFor(width: Sizes.minTap, height: Sizes.minTap);
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(Space.s20, Space.s16, Space.s20, Space.s20),
+        padding: const EdgeInsets.fromLTRB(
+            Space.s20, Space.s16, Space.s20, Space.s20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -474,11 +479,15 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
                       Expanded(
                         child: _MonthCell(
                           month: DateTime.utc(_year, row * 3 + col + 1),
-                          nights: widget.counts[DateTime.utc(_year, row * 3 + col + 1)] ?? 0,
-                          selected: DateTime.utc(_year, row * 3 + col + 1) == widget.selected,
+                          nights: widget.counts[
+                                  DateTime.utc(_year, row * 3 + col + 1)] ??
+                              0,
+                          selected: DateTime.utc(_year, row * 3 + col + 1) ==
+                              widget.selected,
                           disabled: DateTime.utc(_year, row * 3 + col + 1)
                                   .isAfter(widget.current) ||
-                              DateTime.utc(_year, row * 3 + col + 1) == widget.blocked,
+                              DateTime.utc(_year, row * 3 + col + 1) ==
+                                  widget.blocked,
                           accent: p.accent,
                           accent2: p.accent2,
                         ),
@@ -514,7 +523,9 @@ class _MonthCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final n = nights == 0 ? 'sem noites' : '$nights ${nights == 1 ? 'noite' : 'noites'}';
+    final n = nights == 0
+        ? 'sem noites'
+        : '$nights ${nights == 1 ? 'noite' : 'noites'}';
     final name = formatMonthName(month);
     return Opacity(
       opacity: disabled ? 0.35 : 1,
@@ -679,7 +690,8 @@ class _DayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const box = BoxConstraints.tightFor(width: Sizes.minTap, height: Sizes.minTap);
+    const box =
+        BoxConstraints.tightFor(width: Sizes.minTap, height: Sizes.minTap);
     final p = Theme.of(context).extension<AppPalette>()!;
     final diff = diffOf(dayA.sleepMinutes, dayB?.sleepMinutes);
 
@@ -781,7 +793,8 @@ class _DayCard extends StatelessWidget {
 
 /// Valor do dia (centralizado): duração e, se houver, a soneca.
 class _DayValue extends StatelessWidget {
-  const _DayValue({required this.day, required this.showNaps, required this.big});
+  const _DayValue(
+      {required this.day, required this.showNaps, required this.big});
 
   final DaySleep? day;
   final bool showNaps;
@@ -942,7 +955,8 @@ class _StatsTable extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.s8),
         child: d == null
-            ? Text('--', style: AppText.caption.copyWith(color: AppPalette.muted))
+            ? Text('--',
+                style: AppText.caption.copyWith(color: AppPalette.muted))
             : _DeltaText(d, text: fmt(d.abs()), unit: unit),
       );
     }

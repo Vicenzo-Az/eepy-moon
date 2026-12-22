@@ -158,7 +158,7 @@ class InMemorySleepRepository implements SleepRepository {
   @override
   Future<List<Tag>> tags() async {
     return _tags.values.where((t) => !t.isDeleted).toList()
-      ..sort((a, b) => a.name.compareTo(b.name));
+      ..sort(Tag.compare);
   }
 
   @override
@@ -167,6 +167,15 @@ class InMemorySleepRepository implements SleepRepository {
   @override
   Future<void> saveTag(Tag tag) async {
     _tags[tag.id] = tag;
+    _notify();
+  }
+
+  @override
+  Future<void> reorderTags(List<String> orderedIds, DateTime at) async {
+    for (var i = 0; i < orderedIds.length; i++) {
+      final t = _tags[orderedIds[i]];
+      if (t != null) _tags[t.id] = t.moved(i, at);
+    }
     _notify();
   }
 

@@ -14,15 +14,20 @@ class AppDatabase extends _$AppDatabase {
 
   final bool seedDefaultTags;
 
-  static const List<(String, String)> defaultTags = [
-    ('tag-cafeina', 'cafeína'),
-    ('tag-treino', 'treino'),
-    ('tag-tela', 'tela antes de dormir'),
-    ('tag-estresse', 'estresse'),
+  /// (id, nome, família). As da noite também entram na migração v1 → v2, para
+  /// quem já tinha o app.
+  static const List<(String, String, String)> defaultTags = [
+    ('tag-cafeina', 'cafeína', 'before'),
+    ('tag-treino', 'treino', 'before'),
+    ('tag-tela', 'tela antes de dormir', 'before'),
+    ('tag-estresse', 'estresse', 'before'),
+    ('tag-barulho', 'barulho', 'during'),
+    ('tag-calor', 'calor', 'during'),
+    ('tag-acordei', 'acordei no meio', 'during'),
   ];
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -39,11 +44,51 @@ class AppDatabase extends _$AppDatabase {
           );
           if (seedDefaultTags) {
             final now = DateTime.now().toUtc();
-            for (final (id, name) in defaultTags) {
+            var i = 0;
+            for (final (id, name, kind) in defaultTags) {
               await into(tags).insert(
-                TagsCompanion.insert(id: id, name: name, updatedAt: now),
+                TagsCompanion.insert(
+                  id: id,
+                  name: name,
+                  updatedAt: now,
+                  kind: Value(kind),
+                  position: Value(i++),
+                ),
               );
             }
+          }
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // v2: famílias de etiqueta. As existentes ficam em "antes de
+            // dormir" (valor padrão da coluna).
+            await m.addColumn(tags, tags.kind);
+            if (seedDefaultTags) {
+              final now = DateTime.now().toUtc();
+              for (final (id, name, kind) in defaultTags.where(
+                (t) => t.$3 == 'during',
+              )) {
+                await into(tags).insert(
+                  TagsCompanion.insert(
+                    id: id,
+                    name: name,
+                    updatedAt: now,
+                    kind: Value(kind),
+                  ),
+                  mode: InsertMode.insertOrIgnore,
+                );
+              }
+            }
+          }
+          if (from < 3) {
+            // v3: ordem manual. Quem já tinha etiquetas começa na ordem
+            // alfabética (a que a lista mostrava até aqui), por família.
+            await m.addColumn(tags, tags.position);
+            await customStatement(
+              'UPDATE tags SET position = ('
+              'SELECT COUNT(*) FROM tags t2 WHERE t2.kind = tags.kind AND '
+              '(t2.name < tags.name OR (t2.name = tags.name AND t2.id < tags.id)))',
+            );
           }
         },
       );

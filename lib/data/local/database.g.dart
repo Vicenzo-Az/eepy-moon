@@ -846,6 +846,13 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, TagRow> {
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
       'name', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+      'kind', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('before'));
   static const VerificationMeta _updatedAtMeta =
       const VerificationMeta('updatedAt');
   @override
@@ -862,8 +869,17 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, TagRow> {
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_deleted" IN (0, 1))'),
       defaultValue: const Constant(false));
+  static const VerificationMeta _positionMeta =
+      const VerificationMeta('position');
   @override
-  List<GeneratedColumn> get $columns => [id, name, updatedAt, isDeleted];
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+      'position', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, name, kind, updatedAt, isDeleted, position];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -885,6 +901,10 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, TagRow> {
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
+    if (data.containsKey('kind')) {
+      context.handle(
+          _kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    }
     if (data.containsKey('updated_at')) {
       context.handle(_updatedAtMeta,
           updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
@@ -894,6 +914,10 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, TagRow> {
     if (data.containsKey('is_deleted')) {
       context.handle(_isDeletedMeta,
           isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta));
+    }
+    if (data.containsKey('position')) {
+      context.handle(_positionMeta,
+          position.isAcceptableOrUnknown(data['position']!, _positionMeta));
     }
     return context;
   }
@@ -908,10 +932,14 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, TagRow> {
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       name: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      kind: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
       updatedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
       isDeleted: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_deleted'])!,
+      position: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}position'])!,
     );
   }
 
@@ -924,20 +952,30 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, TagRow> {
 class TagRow extends DataClass implements Insertable<TagRow> {
   final String id;
   final String name;
+
+  /// 'before' (antes de dormir) ou 'during' (durante a noite).
+  final String kind;
   final DateTime updatedAt;
   final bool isDeleted;
+
+  /// Ordem escolhida pela pessoa dentro da família (menor = primeiro).
+  final int position;
   const TagRow(
       {required this.id,
       required this.name,
+      required this.kind,
       required this.updatedAt,
-      required this.isDeleted});
+      required this.isDeleted,
+      required this.position});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    map['kind'] = Variable<String>(kind);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['is_deleted'] = Variable<bool>(isDeleted);
+    map['position'] = Variable<int>(position);
     return map;
   }
 
@@ -945,8 +983,10 @@ class TagRow extends DataClass implements Insertable<TagRow> {
     return TagsCompanion(
       id: Value(id),
       name: Value(name),
+      kind: Value(kind),
       updatedAt: Value(updatedAt),
       isDeleted: Value(isDeleted),
+      position: Value(position),
     );
   }
 
@@ -956,8 +996,10 @@ class TagRow extends DataClass implements Insertable<TagRow> {
     return TagRow(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      kind: serializer.fromJson<String>(json['kind']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      position: serializer.fromJson<int>(json['position']),
     );
   }
   @override
@@ -966,25 +1008,36 @@ class TagRow extends DataClass implements Insertable<TagRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'kind': serializer.toJson<String>(kind),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'isDeleted': serializer.toJson<bool>(isDeleted),
+      'position': serializer.toJson<int>(position),
     };
   }
 
   TagRow copyWith(
-          {String? id, String? name, DateTime? updatedAt, bool? isDeleted}) =>
+          {String? id,
+          String? name,
+          String? kind,
+          DateTime? updatedAt,
+          bool? isDeleted,
+          int? position}) =>
       TagRow(
         id: id ?? this.id,
         name: name ?? this.name,
+        kind: kind ?? this.kind,
         updatedAt: updatedAt ?? this.updatedAt,
         isDeleted: isDeleted ?? this.isDeleted,
+        position: position ?? this.position,
       );
   TagRow copyWithCompanion(TagsCompanion data) {
     return TagRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      kind: data.kind.present ? data.kind.value : this.kind,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      position: data.position.present ? data.position.value : this.position,
     );
   }
 
@@ -993,42 +1046,53 @@ class TagRow extends DataClass implements Insertable<TagRow> {
     return (StringBuffer('TagRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('kind: $kind, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('isDeleted: $isDeleted')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('position: $position')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, updatedAt, isDeleted);
+  int get hashCode =>
+      Object.hash(id, name, kind, updatedAt, isDeleted, position);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is TagRow &&
           other.id == this.id &&
           other.name == this.name &&
+          other.kind == this.kind &&
           other.updatedAt == this.updatedAt &&
-          other.isDeleted == this.isDeleted);
+          other.isDeleted == this.isDeleted &&
+          other.position == this.position);
 }
 
 class TagsCompanion extends UpdateCompanion<TagRow> {
   final Value<String> id;
   final Value<String> name;
+  final Value<String> kind;
   final Value<DateTime> updatedAt;
   final Value<bool> isDeleted;
+  final Value<int> position;
   final Value<int> rowid;
   const TagsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.kind = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.isDeleted = const Value.absent(),
+    this.position = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TagsCompanion.insert({
     required String id,
     required String name,
+    this.kind = const Value.absent(),
     required DateTime updatedAt,
     this.isDeleted = const Value.absent(),
+    this.position = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -1036,15 +1100,19 @@ class TagsCompanion extends UpdateCompanion<TagRow> {
   static Insertable<TagRow> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<String>? kind,
     Expression<DateTime>? updatedAt,
     Expression<bool>? isDeleted,
+    Expression<int>? position,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (kind != null) 'kind': kind,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (isDeleted != null) 'is_deleted': isDeleted,
+      if (position != null) 'position': position,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1052,14 +1120,18 @@ class TagsCompanion extends UpdateCompanion<TagRow> {
   TagsCompanion copyWith(
       {Value<String>? id,
       Value<String>? name,
+      Value<String>? kind,
       Value<DateTime>? updatedAt,
       Value<bool>? isDeleted,
+      Value<int>? position,
       Value<int>? rowid}) {
     return TagsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      kind: kind ?? this.kind,
       updatedAt: updatedAt ?? this.updatedAt,
       isDeleted: isDeleted ?? this.isDeleted,
+      position: position ?? this.position,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1073,11 +1145,17 @@ class TagsCompanion extends UpdateCompanion<TagRow> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
     if (isDeleted.present) {
       map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1090,8 +1168,10 @@ class TagsCompanion extends UpdateCompanion<TagRow> {
     return (StringBuffer('TagsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('kind: $kind, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('isDeleted: $isDeleted, ')
+          ..write('position: $position, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2235,15 +2315,19 @@ typedef $$NapEntriesTableProcessedTableManager = ProcessedTableManager<
 typedef $$TagsTableCreateCompanionBuilder = TagsCompanion Function({
   required String id,
   required String name,
+  Value<String> kind,
   required DateTime updatedAt,
   Value<bool> isDeleted,
+  Value<int> position,
   Value<int> rowid,
 });
 typedef $$TagsTableUpdateCompanionBuilder = TagsCompanion Function({
   Value<String> id,
   Value<String> name,
+  Value<String> kind,
   Value<DateTime> updatedAt,
   Value<bool> isDeleted,
+  Value<int> position,
   Value<int> rowid,
 });
 
@@ -2261,11 +2345,17 @@ class $$TagsTableFilterComposer extends Composer<_$AppDatabase, $TagsTable> {
   ColumnFilters<String> get name => $composableBuilder(
       column: $table.name, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get isDeleted => $composableBuilder(
       column: $table.isDeleted, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get position => $composableBuilder(
+      column: $table.position, builder: (column) => ColumnFilters(column));
 }
 
 class $$TagsTableOrderingComposer extends Composer<_$AppDatabase, $TagsTable> {
@@ -2282,11 +2372,17 @@ class $$TagsTableOrderingComposer extends Composer<_$AppDatabase, $TagsTable> {
   ColumnOrderings<String> get name => $composableBuilder(
       column: $table.name, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<bool> get isDeleted => $composableBuilder(
       column: $table.isDeleted, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get position => $composableBuilder(
+      column: $table.position, builder: (column) => ColumnOrderings(column));
 }
 
 class $$TagsTableAnnotationComposer
@@ -2304,11 +2400,17 @@ class $$TagsTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
   GeneratedColumn<bool> get isDeleted =>
       $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
 }
 
 class $$TagsTableTableManager extends RootTableManager<
@@ -2336,29 +2438,37 @@ class $$TagsTableTableManager extends RootTableManager<
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> name = const Value.absent(),
+            Value<String> kind = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
             Value<bool> isDeleted = const Value.absent(),
+            Value<int> position = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TagsCompanion(
             id: id,
             name: name,
+            kind: kind,
             updatedAt: updatedAt,
             isDeleted: isDeleted,
+            position: position,
             rowid: rowid,
           ),
           createCompanionCallback: ({
             required String id,
             required String name,
+            Value<String> kind = const Value.absent(),
             required DateTime updatedAt,
             Value<bool> isDeleted = const Value.absent(),
+            Value<int> position = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TagsCompanion.insert(
             id: id,
             name: name,
+            kind: kind,
             updatedAt: updatedAt,
             isDeleted: isDeleted,
+            position: position,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
