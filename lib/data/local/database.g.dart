@@ -1432,6 +1432,12 @@ class $AppSettingsTableTable extends AppSettingsTable
   late final GeneratedColumn<int> logReminderMinutes = GeneratedColumn<int>(
       'log_reminder_minutes', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _lastBackupAtMeta =
+      const VerificationMeta('lastBackupAt');
+  @override
+  late final GeneratedColumn<DateTime> lastBackupAt = GeneratedColumn<DateTime>(
+      'last_backup_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _updatedAtMeta =
       const VerificationMeta('updatedAt');
   @override
@@ -1448,6 +1454,7 @@ class $AppSettingsTableTable extends AppSettingsTable
         bedtimeReminderMinutes,
         logReminderEnabled,
         logReminderMinutes,
+        lastBackupAt,
         updatedAt
       ];
   @override
@@ -1519,6 +1526,12 @@ class $AppSettingsTableTable extends AppSettingsTable
     } else if (isInserting) {
       context.missing(_logReminderMinutesMeta);
     }
+    if (data.containsKey('last_backup_at')) {
+      context.handle(
+          _lastBackupAtMeta,
+          lastBackupAt.isAcceptableOrUnknown(
+              data['last_backup_at']!, _lastBackupAtMeta));
+    }
     if (data.containsKey('updated_at')) {
       context.handle(_updatedAtMeta,
           updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
@@ -1552,6 +1565,8 @@ class $AppSettingsTableTable extends AppSettingsTable
           DriftSqlType.bool, data['${effectivePrefix}log_reminder_enabled'])!,
       logReminderMinutes: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}log_reminder_minutes'])!,
+      lastBackupAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}last_backup_at']),
       updatedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
     );
@@ -1572,6 +1587,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final int bedtimeReminderMinutes;
   final bool logReminderEnabled;
   final int logReminderMinutes;
+  final DateTime? lastBackupAt;
   final DateTime updatedAt;
   const AppSettingsRow(
       {required this.id,
@@ -1582,6 +1598,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       required this.bedtimeReminderMinutes,
       required this.logReminderEnabled,
       required this.logReminderMinutes,
+      this.lastBackupAt,
       required this.updatedAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1594,6 +1611,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     map['bedtime_reminder_minutes'] = Variable<int>(bedtimeReminderMinutes);
     map['log_reminder_enabled'] = Variable<bool>(logReminderEnabled);
     map['log_reminder_minutes'] = Variable<int>(logReminderMinutes);
+    if (!nullToAbsent || lastBackupAt != null) {
+      map['last_backup_at'] = Variable<DateTime>(lastBackupAt);
+    }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -1608,6 +1628,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       bedtimeReminderMinutes: Value(bedtimeReminderMinutes),
       logReminderEnabled: Value(logReminderEnabled),
       logReminderMinutes: Value(logReminderMinutes),
+      lastBackupAt: lastBackupAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastBackupAt),
       updatedAt: Value(updatedAt),
     );
   }
@@ -1626,6 +1649,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           serializer.fromJson<int>(json['bedtimeReminderMinutes']),
       logReminderEnabled: serializer.fromJson<bool>(json['logReminderEnabled']),
       logReminderMinutes: serializer.fromJson<int>(json['logReminderMinutes']),
+      lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -1641,6 +1665,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'bedtimeReminderMinutes': serializer.toJson<int>(bedtimeReminderMinutes),
       'logReminderEnabled': serializer.toJson<bool>(logReminderEnabled),
       'logReminderMinutes': serializer.toJson<int>(logReminderMinutes),
+      'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -1654,6 +1679,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           int? bedtimeReminderMinutes,
           bool? logReminderEnabled,
           int? logReminderMinutes,
+          Value<DateTime?> lastBackupAt = const Value.absent(),
           DateTime? updatedAt}) =>
       AppSettingsRow(
         id: id ?? this.id,
@@ -1666,6 +1692,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
             bedtimeReminderMinutes ?? this.bedtimeReminderMinutes,
         logReminderEnabled: logReminderEnabled ?? this.logReminderEnabled,
         logReminderMinutes: logReminderMinutes ?? this.logReminderMinutes,
+        lastBackupAt:
+            lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
         updatedAt: updatedAt ?? this.updatedAt,
       );
   AppSettingsRow copyWithCompanion(AppSettingsTableCompanion data) {
@@ -1691,6 +1719,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       logReminderMinutes: data.logReminderMinutes.present
           ? data.logReminderMinutes.value
           : this.logReminderMinutes,
+      lastBackupAt: data.lastBackupAt.present
+          ? data.lastBackupAt.value
+          : this.lastBackupAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -1706,6 +1737,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('bedtimeReminderMinutes: $bedtimeReminderMinutes, ')
           ..write('logReminderEnabled: $logReminderEnabled, ')
           ..write('logReminderMinutes: $logReminderMinutes, ')
+          ..write('lastBackupAt: $lastBackupAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -1721,6 +1753,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       bedtimeReminderMinutes,
       logReminderEnabled,
       logReminderMinutes,
+      lastBackupAt,
       updatedAt);
   @override
   bool operator ==(Object other) =>
@@ -1734,6 +1767,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.bedtimeReminderMinutes == this.bedtimeReminderMinutes &&
           other.logReminderEnabled == this.logReminderEnabled &&
           other.logReminderMinutes == this.logReminderMinutes &&
+          other.lastBackupAt == this.lastBackupAt &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -1746,6 +1780,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<int> bedtimeReminderMinutes;
   final Value<bool> logReminderEnabled;
   final Value<int> logReminderMinutes;
+  final Value<DateTime?> lastBackupAt;
   final Value<DateTime> updatedAt;
   const AppSettingsTableCompanion({
     this.id = const Value.absent(),
@@ -1756,6 +1791,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     this.bedtimeReminderMinutes = const Value.absent(),
     this.logReminderEnabled = const Value.absent(),
     this.logReminderMinutes = const Value.absent(),
+    this.lastBackupAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   AppSettingsTableCompanion.insert({
@@ -1767,6 +1803,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     required int bedtimeReminderMinutes,
     required bool logReminderEnabled,
     required int logReminderMinutes,
+    this.lastBackupAt = const Value.absent(),
     required DateTime updatedAt,
   })  : sleepGoalMinutes = Value(sleepGoalMinutes),
         themePreset = Value(themePreset),
@@ -1785,6 +1822,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<int>? bedtimeReminderMinutes,
     Expression<bool>? logReminderEnabled,
     Expression<int>? logReminderMinutes,
+    Expression<DateTime>? lastBackupAt,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -1800,6 +1838,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
         'log_reminder_enabled': logReminderEnabled,
       if (logReminderMinutes != null)
         'log_reminder_minutes': logReminderMinutes,
+      if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -1813,6 +1852,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
       Value<int>? bedtimeReminderMinutes,
       Value<bool>? logReminderEnabled,
       Value<int>? logReminderMinutes,
+      Value<DateTime?>? lastBackupAt,
       Value<DateTime>? updatedAt}) {
     return AppSettingsTableCompanion(
       id: id ?? this.id,
@@ -1825,6 +1865,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
           bedtimeReminderMinutes ?? this.bedtimeReminderMinutes,
       logReminderEnabled: logReminderEnabled ?? this.logReminderEnabled,
       logReminderMinutes: logReminderMinutes ?? this.logReminderMinutes,
+      lastBackupAt: lastBackupAt ?? this.lastBackupAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -1858,6 +1899,9 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
     if (logReminderMinutes.present) {
       map['log_reminder_minutes'] = Variable<int>(logReminderMinutes.value);
     }
+    if (lastBackupAt.present) {
+      map['last_backup_at'] = Variable<DateTime>(lastBackupAt.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -1875,6 +1919,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('bedtimeReminderMinutes: $bedtimeReminderMinutes, ')
           ..write('logReminderEnabled: $logReminderEnabled, ')
           ..write('logReminderMinutes: $logReminderMinutes, ')
+          ..write('lastBackupAt: $lastBackupAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -2629,6 +2674,7 @@ typedef $$AppSettingsTableTableCreateCompanionBuilder
   required int bedtimeReminderMinutes,
   required bool logReminderEnabled,
   required int logReminderMinutes,
+  Value<DateTime?> lastBackupAt,
   required DateTime updatedAt,
 });
 typedef $$AppSettingsTableTableUpdateCompanionBuilder
@@ -2641,6 +2687,7 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder
   Value<int> bedtimeReminderMinutes,
   Value<bool> logReminderEnabled,
   Value<int> logReminderMinutes,
+  Value<DateTime?> lastBackupAt,
   Value<DateTime> updatedAt,
 });
 
@@ -2681,6 +2728,9 @@ class $$AppSettingsTableTableFilterComposer
   ColumnFilters<int> get logReminderMinutes => $composableBuilder(
       column: $table.logReminderMinutes,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastBackupAt => $composableBuilder(
+      column: $table.lastBackupAt, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnFilters(column));
@@ -2725,6 +2775,10 @@ class $$AppSettingsTableTableOrderingComposer
       column: $table.logReminderMinutes,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<DateTime> get lastBackupAt => $composableBuilder(
+      column: $table.lastBackupAt,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 }
@@ -2761,6 +2815,9 @@ class $$AppSettingsTableTableAnnotationComposer
 
   GeneratedColumn<int> get logReminderMinutes => $composableBuilder(
       column: $table.logReminderMinutes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastBackupAt => $composableBuilder(
+      column: $table.lastBackupAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -2801,6 +2858,7 @@ class $$AppSettingsTableTableTableManager extends RootTableManager<
             Value<int> bedtimeReminderMinutes = const Value.absent(),
             Value<bool> logReminderEnabled = const Value.absent(),
             Value<int> logReminderMinutes = const Value.absent(),
+            Value<DateTime?> lastBackupAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
           }) =>
               AppSettingsTableCompanion(
@@ -2812,6 +2870,7 @@ class $$AppSettingsTableTableTableManager extends RootTableManager<
             bedtimeReminderMinutes: bedtimeReminderMinutes,
             logReminderEnabled: logReminderEnabled,
             logReminderMinutes: logReminderMinutes,
+            lastBackupAt: lastBackupAt,
             updatedAt: updatedAt,
           ),
           createCompanionCallback: ({
@@ -2823,6 +2882,7 @@ class $$AppSettingsTableTableTableManager extends RootTableManager<
             required int bedtimeReminderMinutes,
             required bool logReminderEnabled,
             required int logReminderMinutes,
+            Value<DateTime?> lastBackupAt = const Value.absent(),
             required DateTime updatedAt,
           }) =>
               AppSettingsTableCompanion.insert(
@@ -2834,6 +2894,7 @@ class $$AppSettingsTableTableTableManager extends RootTableManager<
             bedtimeReminderMinutes: bedtimeReminderMinutes,
             logReminderEnabled: logReminderEnabled,
             logReminderMinutes: logReminderMinutes,
+            lastBackupAt: lastBackupAt,
             updatedAt: updatedAt,
           ),
           withReferenceMapper: (p0) => p0

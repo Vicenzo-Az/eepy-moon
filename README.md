@@ -1,195 +1,95 @@
-# Eepy Moon
+# Eepy Moon 🌙
 
-Tokens do design system, domínio (SRI, analytics, entidades), repositórios
-abstratos, persistência local (Drift) e as telas de Registro, Home, Histórico, Configurações e Gráfico mensal. Etapa 5, passos 1–4f.
+**Um sono melhor, todo dia.** App Flutter para registrar e entender o próprio sono: horários, qualidade, sonecas e hábitos, com análises que mostram padrões sem prometer diagnósticos. Interface em português (pt-BR), dados 100% locais.
 
-## Rodar
+> Projeto pessoal, em desenvolvimento. Não é um dispositivo médico.
+
+## Recursos
+
+- **Registro de noites** com horário de deitar e acordar, latência para dormir, qualidade (de 1 a 5 luas) e notas. Uma noite por dia, com tratamento de noites esquecidas e conferência de horários improváveis.
+- **Sonecas** somadas ao detalhe do dia e ao gráfico.
+- **Home** com a última noite versus a meta, eficiência do sono, **SRI** (Sleep Regularity Index) e gráfico dos últimos 7 dias.
+- **Histórico** mensal por semanas, com editar, excluir e desfazer.
+- **Análises**: gráfico mensal, comparação lado a lado entre dois meses e análise por etiqueta.
+- **Etiquetas** em duas famílias, "antes de dormir" (causa) e "durante a noite" (efeito), gerenciáveis e reordenáveis por arrastar. A análise compara médias das noites **com** e **sem** cada etiqueta, mostra o tamanho da amostra e só exibe um destaque na Home quando o padrão é forte.
+- **Lembretes locais** de registro, sem servidor.
+- **Backup manual em JSON**: exportar e importar por mesclagem, com confirmação detalhada do que será feito antes de gravar.
+- **Sobre e política de privacidade** dentro do app.
+- **Temas** (4 presets), fonte embutida (funciona offline), splash e introdução com céu estrelado animado.
+- **Acessibilidade**: rótulos e ações para leitor de tela, alvos de toque de 48dp, contraste verificado em todos os temas e respeito à opção "remover animações".
+
+## Decisões técnicas
+
+- **SRI validado de forma independente**: o cálculo em Dart é conferido contra uma implementação em Python (`tools/sri_reference.py`) com os mesmos cenários dos testes.
+- **"Hora flutuante"**: horários são a hora de parede, gravada como UTC com os mesmos componentes. Viajar de fuso não reescreve o histórico. Só `updatedAt` é um instante real.
+- **Pronto para sincronizar**: exclusão lógica, `updatedAt` em cada registro, sem chaves estrangeiras e resolução de conflitos por "último a editar vence". O backup já usa essa mesma regra de mesclagem.
+- **Importação segura**: o plano de mesclagem é calculado antes de qualquer escrita, nada é apagado por ausência no arquivo e importar duas vezes dá o mesmo resultado.
+- **Uma suíte de contrato, duas implementações**: os mesmos testes rodam contra o repositório em memória e contra o Drift.
+- **Privacidade por construção**: sem conta, sem analytics e sem envio de dados para servidores. A política de privacidade é um único arquivo Markdown usado no app e na página publicada.
+- **Migrações de banco** versionadas (schema atual: v4).
+
+Detalhes e justificativas por funcionalidade: [`docs/DECISOES.md`](docs/DECISOES.md).
+
+## Arquitetura
+
+Camadas simples, dependências apontando para o domínio:
+
 ```
-flutter create eepy_moon          # projeto limpo (android/ios)
-# copie para dentro dele: lib/ test/ tools/ pubspec.yaml analysis_options.yaml
-rm test/widget_test.dart
+lib/
+├── app/            raiz do app, providers (Riverpod), informações do app
+├── core/theme/     tokens de design, paletas, tema
+├── domain/         entidades, regras (SRI, análises, etiquetas, backup), portas (repositórios)
+├── data/           Drift (SQLite), repositórios, fakes em memória, notificações, backup em arquivo
+└── presentation/   telas e widgets por funcionalidade
+```
+
+- **Domínio** em Dart puro, sem Flutter, com repositórios como interfaces.
+- **Injeção** via Riverpod: repositórios, relógio e gerador de ids são substituíveis, o que torna os testes determinísticos.
+- **Dados** locais com Drift. Uma sincronização futura seria outra implementação (ou decorador) das mesmas portas.
+
+## Stack
+
+Flutter · Dart · Riverpod · Drift (SQLite) · flutter_local_notifications · flutter_svg · google_fonts (fonte embutida) · share_plus · file_selector · package_info_plus
+
+## Como executar
+
+Requisitos: [Flutter](https://docs.flutter.dev/get-started/install) estável recente (Dart ≥ 3.5) e, para rodar no celular, Android SDK ou emulador configurado.
+
+```bash
+git clone Vicenzo-Az/eepy-moon
+cd eepy_moon
+
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # gera lib/data/local/database.g.dart
-flutter test
+flutter run
 ```
-Sem o `build_runner`, só `test/data/drift_repository_test.dart` não compila; o resto roda.
-Os testes do Drift usam SQLite nativo na máquina (macOS: já tem; Linux: `libsqlite3-dev`;
-Windows: `sqlite3.dll` no PATH).
 
-## Estrutura
-- `lib/app/`: raiz do app e providers (Riverpod). Repositórios, relógio e gerador de ids são injetados.
-- `lib/presentation/`: `format.dart`, `widgets/` (MoonRating, TagChip, campos, abas) e `registro/`.
-- Testes de widget usam `test/support/test_app.dart` (relógio fixo, repositórios em memória,
-  fonte do sistema no lugar do google_fonts).
+O passo do `build_runner` é obrigatório na primeira vez e **sempre que o schema do banco mudar**. Sem ele, o projeto não compila.
 
-## Arquitetura (resumo)
-- `domain/`: entidades, regras, `SriCalculator`, `SleepAnalytics` e as portas
-  `SleepRepository` / `SettingsRepository`. Dart puro.
-- `data/local/`: schema Drift. `data/repositories/`: implementações Drift.
-  `data/memory/`: fakes em memória (testes de widget e pré-visualização).
-- Um sync em nuvem futuro é outra implementação (ou decorador) das mesmas portas.
+## Testes
 
-## Decisões da tela de Registro
-- Fora do mockup: campo **"Dia em que acordou"** (necessário para registrar noite esquecida e para a
-  regra de um registro por dia) e botão **"Nova"** etiqueta. Quem tenta registrar um dia já ocupado
-  é levado a editar o registro existente.
-- Latência vai até **180 min** (o mockup parava em 90; quem tem insônia passa disso).
-- Horário de deitar/acordar: a data é inferida (deitar depois de acordar no relógio = véspera).
-  Mais de 16h na cama pede para conferir os horários.
-- Tocar na lua já escolhida limpa a qualidade (opcional).
-- Etiquetas iniciais (cafeína, treino, tela antes de dormir, estresse) entram na criação do banco.
+```bash
+flutter test                 # toda a suíte
+flutter analyze              # análise estática
+python3 tools/sri_reference.py   # referência independente do SRI
+```
 
-## Decisões da Home
-- **SRI e Eficiência usam a mesma janela** das Configurações (14 ou 28 dias; padrão 14). O rótulo
-  mostra a janela. Eficiência = **média** das noites da janela, não só a última.
-- SRI sem dados suficientes mostra "—" e "Faltam N noites" (precisa de 7 seguidas), nunca zero.
-- Última noite = a mais recente até hoje, com diferença para a meta. Sem registros: mensagem vazia.
-- Gráfico de 7 dias: só referência visual (sem eixo numérico), linha tracejada da meta, dia sem
-  registro = toco discreto (nunca barra zero), sonecas em contorno. O toque no gráfico ainda mostra
-  "em breve" (o gráfico mensal é o passo seguinte). Descrição falada para leitor de tela.
-- Cálculo em `presentation/home/home_summary.dart` (função pura, testada sem widget).
-- "Hoje" é lido ao montar a tela; não atualiza sozinho à meia-noite com o app aberto.
-- Navegação (Histórico/Configurações) entra junto com essas telas.
-
-## Decisões do Histórico
-- Navegação principal: barra inferior (Início / Histórico), cada aba mantém seu estado. Configurações
-  entra como terceira aba com a tela.
-- Mês navegável com ‹ ›; não avança além do mês atual. Mês sem noites mostra estado vazio com
-  "Registrar noite".
-- Semanas de segunda a domingo, mais recente primeiro; a média da semana conta só as noites do mês
-  mostrado. Resumo do mês: sono médio, eficiência média e noites na meta.
-- Um card expandido por vez. Excluir pede confirmação dentro do próprio card e oferece "Desfazer"
-  (restaura; se o dia foi ocupado nesse meio tempo, avisa). Editar abre o Registro da noite.
-- Sonecas aparecem só como informação no detalhe do dia (soma); editar/excluir sonecas fica para depois.
-- Cálculo em `presentation/historico/history_model.dart` (função pura, testada sem widget).
-
-## Decisões das Configurações
-- Tudo salva na hora (sem botão "Salvar"); trocar de tema é imediato (o app observa as configurações).
-- Meta: botões − / + de 15 em 15 min, de 4h a 12h (limites do domínio). Janela do SRI: 14 ou 28 dias.
-- Lembretes: o liga/desliga e o horário já são gravados, mas **nenhuma notificação dispara ainda** —
-  isso entra na etapa de lembretes locais (a tela avisa o usuário). Backup: "Em breve".
-- Terceira aba da barra inferior, rotulada "Ajustes" (cabe melhor que "Configurações").
-
-## Decisões das Análises (gráfico mensal e comparação)
-- Aba própria na barra inferior ("Análises"); tocar no gráfico de 7 dias da Home leva a ela. A aba
-  ativa fica em `shellTabProvider`.
-- Uma barra por dia do mês, eixo Y em horas, linha tracejada da meta, sonecas em contorno (com
-  interruptor "Mostrar sonecas"). Sem barra de rolagem.
-- Dia escolhido tocando ou **arrastando o dedo**, ou pelos ‹ › de 48dp. Abre em hoje (mês atual) ou no
-  último dia com registro. Acessível como "slider".
-- **Comparação detalhada:** interruptor "Comparar com outro mês" no topo; dois **chips** de mesmo
-  tamanho (mês + nº de noites). O chip abre uma **folha com navegação por ano** (‹ 2026 ›) e grade de
-  12 meses, cada um com a contagem de noites: escala para qualquer histórico (só crescem os anos, que
-  se percorrem com as setas; o limite é o ano do registro mais antigo). Meses futuros e o mês do outro
-  chip ficam bloqueados.
-- Gráfico em um cartão (interruptor de sonecas no cabeçalho, legenda da meta e da soneca); o **dia
-  escolhido** tem cartão próprio (‹ título › + valor grande). Na comparação, um bloco por mês, **iguais
-  em largura e altura**, com a diferença embaixo. O outro mês é desenhado por trás, na mesma escala, alinhado pelo dia do mês; leitura do dia com uma linha por mês e
-  "Diferença"; tabela **Média de sono / Eficiência / Noites na meta / SRI** com colunas dos dois meses
-  e "Dif." (↑ em destaque, ↓ discreta; diferenças de eficiência e metas em %). A diferença é calculada sobre os
-  números já arredondados que o usuário lê.
-- SRI do mês: só com 7 noites seguidas; senão "--".
-
-## Decisões do passo 3
-- **Um registro de noite por dia de acordar** (MVP). Garantido em dois níveis:
-  o repositório lança `DuplicateNightException` (a UI abre o registro existente)
-  e o banco tem índice único parcial (`log_date` onde `is_deleted = 0`).
-- **Hora flutuante:** horários são a hora de parede, gravada como UTC com os
-  mesmos componentes (`domain/wall_clock.dart`). Viajar de fuso não reescreve o
-  histórico. A UI deve criar DateTimes com `toWallClock`/`wallClockNow`.
-  `updated_at` é a exceção: instante real, para o sync.
-- Exclusão lógica; consultas nunca devolvem apagados. Sem chaves estrangeiras
-  (o sync pode trazer linhas fora de ordem); órfãos são ignorados na leitura.
-- Mesma suíte de contrato (`test/data/*_contract.dart`) roda contra o fake e o Drift.
-
-## Validação do SRI
-`python3 tools/sri_reference.py` — implementação independente com os mesmos cenários dos testes.
+381 testes cobrem domínio, repositórios, telas, acessibilidade e contraste dos temas. Os testes do Drift usam SQLite nativo da máquina (macOS já tem; Linux: `libsqlite3-dev`; Windows: `sqlite3.dll` no PATH). Testes de widget usam `test/support/test_app.dart` (relógio fixo, repositórios em memória, fonte do sistema).
 
 ## Limitações conhecidas
-- SRI original: -100..100; a UI mostra 0..100 (`displayScore`).
-- Quem dorme atravessando o meio-dia pode ter a primeira janela subestimada.
-- Horário de verão não é tratado (o Brasil não tem desde 2019).
-- Apagar uma etiqueta não reemite `watchNights` (observe `watchTags`).
-- google_fonts baixa a fonte em runtime; embutir Plus Jakarta Sans para uso offline.
 
-## Lembretes locais
+- O SRI original vai de -100 a 100; a interface mostra 0 a 100.
+- Quem dorme atravessando o meio-dia pode ter a primeira janela do SRI subestimada.
+- Um registro de noite por dia (por design, nesta versão).
+- Sem sincronização em nuvem: o backup é manual.
+- Ainda não publicado na Google Play. O roteiro de publicação está em [`docs/RELEASE.md`](docs/RELEASE.md).
 
-- Porta `ReminderScheduler` (domínio) + `syncReminders(settings, scheduler)`: liga agenda, desliga cancela. Só o `LocalNotificationsScheduler` conhece o plugin `flutter_local_notifications`.
-- Horário é hora de parede; a próxima ocorrência vira instante UTC e repete por horário (`DateTimeComponents.time`), sem precisar do nome do fuso. O app reagenda a cada abertura, então mudança de fuso se corrige na próxima abertura.
-- Agendamento aproximado (`inexactAllowWhileIdle`): não exige permissão de alarme exato; pode atrasar alguns minutos.
-- Ao ligar um lembrete, pede permissão; se negada, o lembrete fica desligado e aparece um aviso.
-- `reminderSyncProvider` só reagenda quando um dos 4 campos de lembrete muda.
+## Documentação
 
-### Configuração manual das plataformas
+- [`docs/DECISOES.md`](docs/DECISOES.md): decisões de design e implementação por funcionalidade.
+- [`docs/RELEASE.md`](docs/RELEASE.md): assinatura, build e publicação na Play Store.
+- [`docs/politica-de-privacidade.md`](docs/politica-de-privacidade.md): política de privacidade.
 
-Android (`android/app/build.gradle(.kts)`): `compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17; isCoreLibraryDesugaringEnabled = true }`, `kotlinOptions { jvmTarget = "17" }` e `dependencies { coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4") }`.
+## Autor
 
-`AndroidManifest.xml`: permissões `POST_NOTIFICATIONS` e `RECEIVE_BOOT_COMPLETED`; dentro de `<application>` os receivers `com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver` e `ScheduledNotificationBootReceiver` (este com intent-filter `BOOT_COMPLETED`, `exported="false"` no primeiro). Conferir o exemplo na documentação da versão instalada.
-
-iOS (`AppDelegate`): `UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate`.
-
-## Acessibilidade
-
-- Controles que usam `Semantics(excludeSemantics: true)` declaram `onTap` no próprio nó (senão o TalkBack lê o rótulo, mas não ativa o controle). `test/presentation/a11y_test.dart` verifica isso e as guidelines de alvo de toque (48dp) e de rótulo.
-- Contraste de todos os presets: `test/core/theme/palette_contrast_test.dart`.
-- Animações respeitam "remover animações" do sistema (`MediaQuery.disableAnimationsOf`).
-- Verificação manual recomendada: TalkBack ligado percorrendo as 4 abas e o Registro; Configurações do sistema → tamanho da fonte no máximo e "tamanho de exibição" grande (os testes automáticos não cobrem isso: a fonte de teste, Ahem, é larga demais para um teste de escala ser confiável).
-
-## Fonte embutida
-
-Plus Jakarta Sans (Regular 400, Medium 500, SemiBold 600 e Bold 700; licença OFL; o app só usa 400 e 500, os outros dois evitam erro caso um widget do Material peça negrito) está em `assets/google_fonts/`, declarada no `pubspec.yaml`. O `google_fonts` usa esses arquivos pelo nome (`PlusJakartaSans-Regular.ttf`, `-Medium.ttf`) e `allowRuntimeFetching = false` no `main` impede download. Se um dia algum texto usar outro peso (ex.: 300), adicione o arquivo correspondente, senão o app dará erro nesse texto em vez de baixar a fonte.
-
-## Ícone e splash
-
-Gerados a partir do logo (lua + nuvem, sem o texto): `assets/icon/icon.png` (1024px, fundo #080B20, iOS e Android antigo) e `assets/icon/icon_foreground.png` (1024px, fundo transparente, lua dentro da zona segura de 66% do ícone adaptativo do Android).
-
-    flutter pub get
-    dart run flutter_launcher_icons
-    dart run flutter_native_splash:create
-
-Os dois comandos escrevem nas pastas `android/` e `ios/`. Depois, desinstale o app e rode `flutter run` de novo (o Android guarda o ícone antigo).
-
-## Diálogos, SnackBars e seletores
-
-Estilizados no tema (`buildTheme`), não em cada chamada: `dialogTheme`, `snackBarTheme` (flutuante, com borda `line`), `bottomSheetTheme`, `timePickerTheme`, `datePickerTheme` e `textButtonTheme` (alvo de 48dp, texto em `accent2`). Todos usam a "superfície elevada" (surface + véu branco de 3%), que sai da paleta do preset. `test/core/theme/app_theme_test.dart` confere o contraste sobre ela em todos os presets.
-
-Splash: `assets/icon/splash_bg.png` (1290x2796, céu estrelado gerado por script, centro livre para a lua) como `background_image`, com a lua por cima. No Android 12+ o sistema só permite cor lisa + ícone, então lá a splash não tem estrelas. A splash nativa é estática: estrelas piscando exigiriam uma tela de abertura em Flutter logo depois dela.
-
-### Céu estrelado em Flutter
-
-Como o Android 12+ ignora a imagem de fundo da splash nativa, o céu estrelado é uma tela em Flutter (`presentation/intro/starry_intro.dart`): estrelas que piscam (laço fechado, sem salto), e a lua no centro. `IntroGate` a mantém por no mínimo 1,6 s e até as configurações carregarem, depois troca para o app com fade. A cor de fundo é a mesma da splash nativa do Android 12+ (#080B20), então a passagem de uma para a outra não aparece. Com "remover animações" ligado, o céu fica parado e a troca é imediata.
-
-## Barra inferior
-
-- `AppBottomBar` (`presentation/shell/app_bottom_bar.dart`): barra compacta de 60dp, borda superior de 1px (`AppPalette.line`), dois destinos de cada lado e um vão central fixo de 76dp, para os ícones aproveitarem o resto da largura.
-- `RegisterFab` (`presentation/shell/register_fab.dart`): o "+" redondo (52dp) é fixo no centro da barra, 16dp acima da borda, em qualquer aba, então a barra nunca fica com vão. Na Home, uma forma da mesma cor nasce de dentro do "+" e sobe só na vertical (o topo vai antes da base, como uma gota); quando já saiu inteira da área da barra (30% da animação) começa a se espalhar até virar o botão "Registrar", na largura da página, 12dp acima do "+" (680ms, com um leve "espirro" na largura). Fora da Home é o inverso: primeiro recolhe na horizontal, ainda acima da barra, e só então desce para dentro do "+" (560ms). Um teste garante que o botão largo nunca cobre a barra, na ida e na volta. Nos destinos da barra, ondulação e hover ficam só no oval do ícone. Com "remover animações" a troca é instantânea. Leitor de tela: o "+" é "Novo registro" e o botão da Home é "Registrar".
-- O `AppShell` empilha, nesta ordem: conteúdo (termina onde a barra começa), barra e botão por cima. O rodapé da Home reserva `Sizes.floatingActionReserve` para o botão expandido não cobrir conteúdo.
-- O botão "Registrar" fixo no rodapé da Home foi removido (é o próprio botão flutuante).
-
-## Logotipo
-
-`assets/brand/eepy_moon_wordmark.svg`: vetorização da tipografia "Eepy Moon" (traçada a partir da imagem, com o gradiente lavanda aplicado como preenchimento; a estrela do "o" é um furo, então o fundo aparece). Usado no topo da Home via `flutter_svg` (altura 40dp, rótulo de acessibilidade "Eepy Moon").
-
-## Etiquetas
-
-- Duas famílias (`TagKind`): **antes de dormir** (o que se fez antes de deitar: café, treino, tela) e **durante a noite** (barulho, calor, acordei no meio). Separar causa de efeito é o que torna a análise por etiqueta honesta.
-- Schema v2: coluna `kind` em `tags` (padrão `before`; as etiquetas que já existiam ficam em "antes de dormir"). A migração também cria as padrão da noite (barulho, calor, acordei no meio). **Depois de baixar esta versão, regenere o Drift:** `dart run build_runner build --delete-conflicting-outputs`.
-- Gerenciar: lápis no cartão de etiquetas do Registro e "Gerenciar etiquetas" em Ajustes abrem o mesmo diálogo (`TagManagerDialog`): lista por família com "em N noites", editar (nome e família), apagar (confirmação com a contagem) e "Nova etiqueta". Nome repetido é recusado sem diferenciar maiúsculas. Renomear ou trocar de família não mexe nas noites já marcadas.
-- Registro (`TagPicker`): dois grupos, na ordem escolhida pela pessoa, check nas marcadas, contador "N marcadas" por grupo, e "+ Nova" em cada grupo já cria na família certa e marca na noite.
-- Fluxos de criar/editar/apagar ficam em `presentation/etiquetas/tag_actions.dart`, usados pelo gerenciador e pelo Registro.
-- Próximo: análise por etiqueta em Análises (noites com × sem, com tamanho da amostra) e o insight da Home.
-
-### Etiquetas: lista recolhida
-No Registro, cada família mostra as 6 primeiras na ordem escolhida (mais as marcadas, sempre visíveis) e um chip "Mais N" / "Ver menos".
-
-### Aviso de "Noite registrada"
-O `AppShell` usa `extendBody` + um `bottomNavigationBar` invisível com a altura da barra (e do botão "Registrar" na Home), para que SnackBars apareçam acima da barra e não por cima dela.
-
-### Ordem das etiquetas
-Cada etiqueta tem `position` (schema v3), por família. No gerenciador (lápis do Registro e Ajustes) a pessoa arrasta pela alça (ou usa as ações de acessibilidade "Mover para cima/baixo"); `reorderTags` grava o índice de cada id. Etiqueta nova entra no fim da família; trocar de família manda para o fim da nova. A migração v2 → v3 numera as existentes em ordem alfabética. O Registro segue essa ordem (não mais o uso), então as 6 primeiras ficam visíveis e o resto em "Mais".
-Depois de atualizar: `dart run build_runner build --delete-conflicting-outputs`.
-
-### Análise por etiqueta e destaque na Home
-- `TagInsights` (`domain/services/tag_insights.dart`) compara, para cada etiqueta ativa, as médias das noites **com** e **sem** ela: tempo de sono, eficiência e qualidade percebida. Só compara com no mínimo 5 noites de cada lado (qualidade: 5 noites avaliadas de cada lado). Usa todo o histórico.
-- Análises: cartão "Etiquetas e sono" no fim da tela, com com/sem/diferença e, abaixo, as etiquetas que ainda não têm noites suficientes. Etiquetas de "durante a noite" mostram o aviso de que são efeito, não causa.
-- Home: um cartão discreto só quando uma etiqueta de "antes de dormir" tem padrão forte: 7 noites de cada lado e diferença de pelo menos 30 min de sono, 5 pontos de eficiência ou 0,7 de qualidade. Toque abre as Análises. O texto sempre diz "em média" e "padrão, não prova de causa".
+Vicenzo Escobar de Azambuja

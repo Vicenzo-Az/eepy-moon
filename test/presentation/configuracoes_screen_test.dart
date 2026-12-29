@@ -44,7 +44,9 @@ void main() {
     expect(find.text('7h 00min'), findsOneWidget);
     expect(find.text('Meia-noite'), findsOneWidget);
     expect(find.text('14 dias'), findsOneWidget);
-    expect(find.text('Em breve'), findsOneWidget);
+    expect(find.text('Exportar backup'), findsOneWidget);
+    expect(find.text('Importar backup'), findsOneWidget);
+    expect(find.text('Último backup: nunca.'), findsOneWidget);
     // lembretes desligados: sem campo de horário
     expect(find.byIcon(Icons.schedule), findsNothing);
   });

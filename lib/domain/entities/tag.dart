@@ -104,3 +104,12 @@ String? tagNameError(
   );
   return clash ? 'Já existe uma etiqueta com esse nome.' : null;
 }
+
+/// Posição para uma etiqueta nova: no fim da família.
+int nextTagPosition(Iterable<Tag> tags, TagKind kind) {
+  var max = -1;
+  for (final t in tags) {
+    if (t.kind == kind && t.position > max) max = t.position;
+  }
+  return max + 1;
+}

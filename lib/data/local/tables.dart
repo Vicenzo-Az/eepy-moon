@@ -85,6 +85,7 @@ class AppSettingsTable extends Table {
   IntColumn get bedtimeReminderMinutes => integer()();
   BoolColumn get logReminderEnabled => boolean()();
   IntColumn get logReminderMinutes => integer()();
+  DateTimeColumn get lastBackupAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime()();
 
   @override

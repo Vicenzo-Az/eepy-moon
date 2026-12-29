@@ -6,8 +6,10 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../domain/entities/app_settings.dart';
+import '../backup/backup_card.dart';
 import '../etiquetas/tag_manager_dialog.dart';
 import '../format.dart';
+import '../sobre/sobre_screen.dart';
 import '../widgets/app_card.dart';
 import '../widgets/pickers.dart';
 import '../widgets/segmented_tabs.dart';
@@ -15,7 +17,8 @@ import '../widgets/segmented_tabs.dart';
 /// Passo da meta de sono, em minutos.
 const int kGoalStepMinutes = 15;
 
-/// Configurações: tema, meta, janela do SRI, lembretes e backup (em breve).
+/// Configurações: tema, meta, janela do SRI, lembretes, etiquetas, backup e
+/// Sobre.
 /// Toda mudança é salva na hora; não há botão "Salvar".
 class ConfiguracoesScreen extends ConsumerWidget {
   const ConfiguracoesScreen({super.key});
@@ -214,21 +217,41 @@ class ConfiguracoesScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: Space.s20),
-              const _SectionLabel('Backup e sincronização'),
+              const _SectionLabel('Backup'),
+              const BackupCard(),
+              const SizedBox(height: Space.s20),
+              const _SectionLabel('Sobre'),
               AppCard(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Backup na nuvem',
-                        style: AppText.body.copyWith(color: AppPalette.muted),
-                      ),
+                child: InkWell(
+                  key: const ValueKey('open-about'),
+                  borderRadius: Radii.r12,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const SobreScreen()),
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: Sizes.minTap),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Sobre o Eepy Moon', style: AppText.body),
+                              Text(
+                                'Versão, privacidade e licenças.',
+                                style: AppText.caption
+                                    .copyWith(color: AppPalette.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppPalette.muted,
+                        ),
+                      ],
                     ),
-                    Text(
-                      'Em breve',
-                      style: AppText.caption.copyWith(color: AppPalette.muted),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],

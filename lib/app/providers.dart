@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/clock.dart';
+import 'app_info.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/nap_entry.dart';
 import '../domain/entities/sleep_entry.dart';
@@ -9,6 +10,8 @@ import '../data/memory/fake_reminder_scheduler.dart';
 import '../domain/entities/tag.dart';
 import '../domain/reminders/reminder_scheduler.dart';
 import '../domain/repositories/settings_repository.dart';
+import '../domain/backup/backup_file_gateway.dart';
+import '../domain/backup/backup_service.dart';
 import '../domain/repositories/sleep_repository.dart';
 import '../domain/services/tag_insights.dart';
 
@@ -57,6 +60,23 @@ final tagUsageProvider = Provider<Map<String, int>>((ref) {
   }
   return usage;
 });
+
+/// Compartilhar/escolher o arquivo de backup: o `main` instala a real.
+final backupGatewayProvider = Provider<BackupFileGateway>(
+  (ref) => throw UnimplementedError(
+    'Sobrescreva backupGatewayProvider no ProviderScope.',
+  ),
+);
+
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(
+    ref.watch(sleepRepositoryProvider),
+    ref.watch(settingsRepositoryProvider),
+  ),
+);
+
+/// Versão do app (o `main` informa a real).
+final appInfoProvider = Provider<AppInfo>((ref) => const AppInfo.unknown());
 
 /// Noites com × sem cada etiqueta (ver [TagInsights]).
 final tagEffectsProvider = Provider<List<TagEffect>>((ref) {

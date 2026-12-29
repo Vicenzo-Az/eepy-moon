@@ -21,6 +21,7 @@ class DriftSettingsRepository implements SettingsRepository {
         bedtimeReminderMinutes: r.bedtimeReminderMinutes,
         logReminderEnabled: r.logReminderEnabled,
         logReminderMinutes: r.logReminderMinutes,
+        lastBackupAt: r.lastBackupAt?.toUtc(),
         updatedAt: r.updatedAt.toUtc(),
       );
 
@@ -47,6 +48,7 @@ class DriftSettingsRepository implements SettingsRepository {
             bedtimeReminderMinutes: Value(s.bedtimeReminderMinutes),
             logReminderEnabled: Value(s.logReminderEnabled),
             logReminderMinutes: Value(s.logReminderMinutes),
+            lastBackupAt: Value(s.lastBackupAt?.toUtc()),
             updatedAt: Value(s.updatedAt.toUtc()),
           ),
         );

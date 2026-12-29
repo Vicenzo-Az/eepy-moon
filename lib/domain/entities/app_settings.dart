@@ -10,6 +10,7 @@ class AppSettings {
     this.bedtimeReminderMinutes = 22 * 60,
     this.logReminderEnabled = false,
     this.logReminderMinutes = 9 * 60,
+    this.lastBackupAt,
     DateTime? updatedAt,
   }) : updatedAt = updatedAt ?? DateTime.utc(1970) {
     if (sleepGoalMinutes < minGoalMinutes || sleepGoalMinutes > maxGoalMinutes) {
@@ -47,6 +48,9 @@ class AppSettings {
   final bool logReminderEnabled;
   final int logReminderMinutes;
 
+  /// Quando o último backup foi exportado (null = nunca).
+  final DateTime? lastBackupAt;
+
   final DateTime updatedAt;
 
   AppSettings copyWith({
@@ -57,6 +61,7 @@ class AppSettings {
     int? bedtimeReminderMinutes,
     bool? logReminderEnabled,
     int? logReminderMinutes,
+    DateTime? lastBackupAt,
     DateTime? updatedAt,
   }) {
     return AppSettings(
@@ -69,6 +74,7 @@ class AppSettings {
           bedtimeReminderMinutes ?? this.bedtimeReminderMinutes,
       logReminderEnabled: logReminderEnabled ?? this.logReminderEnabled,
       logReminderMinutes: logReminderMinutes ?? this.logReminderMinutes,
+      lastBackupAt: lastBackupAt ?? this.lastBackupAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }

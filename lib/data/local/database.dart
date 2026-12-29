@@ -27,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   ];
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -89,6 +89,10 @@ class AppDatabase extends _$AppDatabase {
               'SELECT COUNT(*) FROM tags t2 WHERE t2.kind = tags.kind AND '
               '(t2.name < tags.name OR (t2.name = tags.name AND t2.id < tags.id)))',
             );
+          }
+          if (from < 4) {
+            // v4: data do último backup exportado (anula = nunca).
+            await m.addColumn(appSettingsTable, appSettingsTable.lastBackupAt);
           }
         },
       );

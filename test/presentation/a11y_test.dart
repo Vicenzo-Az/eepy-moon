@@ -40,7 +40,7 @@ void main() {
       )));
       final data = _firstSemantics(tester, find.byType(SegmentedTabs));
       expect(data.hasAction(SemanticsAction.tap), isTrue);
-      expect(data.hasFlag(SemanticsFlag.isButton), isTrue);
+      expect(data.flagsCollection.isButton, isTrue);
       handle.dispose();
       expect(chosen, -1);
     });

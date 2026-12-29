@@ -50,6 +50,14 @@ void settingsRepositoryContract(String name, SettingsFactory make) {
       expect(s.updatedAt, DateTime.utc(2026, 10, 12, 9));
     });
 
+    test('data do último backup: nula por padrão e guardada quando existe',
+        () async {
+      expect((await repo.load()).lastBackupAt, isNull);
+
+      await repo.save(AppSettings(lastBackupAt: DateTime.utc(2026, 12, 20, 14, 30)));
+      expect((await repo.load()).lastBackupAt, DateTime.utc(2026, 12, 20, 14, 30));
+    });
+
     test('salvar de novo substitui (continua uma só configuração)', () async {
       await repo.save(AppSettings(sleepGoalMinutes: 400));
       await repo.save(AppSettings(sleepGoalMinutes: 480));

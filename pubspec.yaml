@@ -19,6 +19,9 @@ dependencies:
   flutter_local_notifications: ^20.1.0
   timezone: ^0.10.0
   flutter_svg: ^2.0.10+1
+  share_plus: ^12.0.0
+  file_selector: ^1.0.3
+  package_info_plus: ^9.0.0
 
 dev_dependencies:
   flutter_test:
@@ -38,3 +41,4 @@ flutter:
     - assets/google_fonts/
     - assets/icon/icon_foreground.png
     - assets/brand/
+    - docs/politica-de-privacidade.md

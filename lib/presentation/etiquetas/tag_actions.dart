@@ -12,15 +12,6 @@ import 'tag_edit_dialog.dart';
 List<Tag> _activeTags(WidgetRef ref) =>
     ref.read(tagsProvider).valueOrNull ?? const <Tag>[];
 
-/// Posição para uma etiqueta nova: no fim da família.
-int nextTagPosition(Iterable<Tag> tags, TagKind kind) {
-  var max = -1;
-  for (final t in tags) {
-    if (t.kind == kind && t.position > max) max = t.position;
-  }
-  return max + 1;
-}
-
 /// Ids da família [kind] depois de mover o item de [oldIndex] para [newIndex]
 /// (índices como o `onReorderItem` do ReorderableListView entrega: [newIndex]
 /// já considera a remoção do item).
