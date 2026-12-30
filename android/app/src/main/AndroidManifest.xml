@@ -4,6 +4,7 @@
 
     <application
         android:label="Eepy Moon"
+        android:allowBackup="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

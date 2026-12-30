@@ -1,4 +1,4 @@
-package com.example.eepy_moon
+package com.viazsoftware.eepymoon
 
 import io.flutter.embedding.android.FlutterActivity
 
