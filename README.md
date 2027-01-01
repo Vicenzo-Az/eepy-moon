@@ -90,6 +90,10 @@ python3 tools/sri_reference.py   # referência independente do SRI
 - [`docs/RELEASE.md`](docs/RELEASE.md): assinatura, build e publicação na Play Store.
 - [`docs/politica-de-privacidade.md`](docs/politica-de-privacidade.md): política de privacidade.
 
+## Licença
+
+Código sob a licença [MIT](LICENSE). A fonte Plus Jakarta Sans (`assets/google_fonts/`) segue a licença OFL, incluída em `OFL.txt`. O nome "Eepy Moon", o logotipo e o ícone (`assets/brand/`, `assets/icon/`) são identidade visual do autor e não estão cobertos pela MIT: ao publicar uma versão derivada, use outro nome e outra identidade.
+
 ## Autor
 
 Vicenzo Escobar de Azambuja
