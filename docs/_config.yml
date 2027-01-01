@@ -1,2 +1,5 @@
 theme: jekyll-theme-minimal
 title: Eepy Moon
+exclude:
+  - RELEASE.md
+  - DECISOES.md
