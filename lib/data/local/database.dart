@@ -17,13 +17,17 @@ class AppDatabase extends _$AppDatabase {
   /// (id, nome, família). As da noite também entram na migração v1 → v2, para
   /// quem já tinha o app.
   static const List<(String, String, String)> defaultTags = [
-    ('tag-cafeina', 'cafeína', 'before'),
-    ('tag-treino', 'treino', 'before'),
-    ('tag-tela', 'tela antes de dormir', 'before'),
-    ('tag-estresse', 'estresse', 'before'),
-    ('tag-barulho', 'barulho', 'during'),
-    ('tag-calor', 'calor', 'during'),
-    ('tag-acordei', 'acordei no meio', 'during'),
+    ('tag-cafeina', 'Cafeína', 'before'),
+    ('tag-alcool', 'Álcool', 'before'),
+    ('tag-tela', 'Tela antes de dormir', 'before'),
+    ('tag-exercicio', 'Exercício físico', 'before'),
+    ('tag-estresse', 'Estresse', 'before'),
+    ('tag-relaxamento', 'Relaxamento', 'before'),
+    ('tag-preocupacoes', 'Preocupações', 'before'),
+    ('tag-barulho', 'Barulho', 'during'),
+    ('tag-calor', 'Calor', 'during'),
+    ('tag-frio', 'Frio', 'during'),
+    ('tag-acordar', 'Acordar no meio', 'during'),
   ];
 
   @override
@@ -44,15 +48,16 @@ class AppDatabase extends _$AppDatabase {
           );
           if (seedDefaultTags) {
             final now = DateTime.now().toUtc();
-            var i = 0;
+            final next = <String, int>{};
             for (final (id, name, kind) in defaultTags) {
+              final pos = next[kind] = (next[kind] ?? -1) + 1;
               await into(tags).insert(
                 TagsCompanion.insert(
                   id: id,
                   name: name,
                   updatedAt: now,
                   kind: Value(kind),
-                  position: Value(i++),
+                  position: Value(pos),
                 ),
               );
             }
